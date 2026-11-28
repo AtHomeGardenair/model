@@ -62,7 +62,7 @@ model = keras.models.Sequential(
         keras.layers.MaxPool2D(),
         keras.layers.Conv2D(32, 3, activation="relu"),
         keras.layers.MaxPool2D(),
-        # Take the grids and FLATTEN them into a 1D array
+        # Take the grids and FLATTEN them into a single 1D array
         keras.layers.Flatten(),
         # Apply wheights, these are initially random but change based on the loss function
         keras.layers.Dense(128, activation="relu"),
