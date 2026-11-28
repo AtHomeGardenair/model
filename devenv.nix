@@ -12,10 +12,8 @@
 
   languages.python = {
     enable = true;
-    # TF 2.21 only ships cp313 wheels; the default python3 in this nixpkgs is 3.14.
     package = pkgs.python313;
     venv.enable = true;
-    # Dependencies come from pyproject.toml / uv.lock, not venv.requirements.
     uv = {
       enable = true;
       sync.enable = true;
@@ -33,10 +31,25 @@
     echo hello from $GREET
   '';
 
+  scripts.gpu-check.exec = ''
+    python -c "import tensorflow as tf; print('TensorFlow', tf.__version__); print('GPUs:', tf.config.list_physical_devices('GPU'))"
+  '';
+
   # https://devenv.sh/basics/
   enterShell = ''
     hello         # Run scripts directly
     git --version # Use packages
+
+    for libdir in "$VIRTUAL_ENV"/lib/python*/site-packages/nvidia/*/lib; do
+      if [ -d "$libdir" ]; then
+        export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$libdir"
+      fi
+    done
+    if [ -d /run/opengl-driver/lib ]; then
+      export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/run/opengl-driver/lib"
+    fi
+
+    export TF_FORCE_GPU_ALLOW_GROWTH=true
   '';
 
   # https://devenv.sh/tasks/

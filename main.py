@@ -1,45 +1,82 @@
 import PIL
 import tensorflow as tf
+from tensorflow import keras
+import pathlib
 
-# Fetch a database of black and white photos with digits (0-9), each pixel has a value between 0 to 255 for the value
-mnist = tf.keras.datasets.mnist
+# Fetch a database of RGB color images of flowers with their correct household names
+# TODO: migrate to tfds and load the data from there, i will be loading a lot of things
 
-(x_train, y_train), (x_test, y_test) = mnist.load_data()
+dataset_url = "https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"
+archive = keras.utils.get_file(origin=dataset_url, extract=True)
+data_dir = pathlib.Path(archive) / "flower_photos"
 
-# Code all values in the training AND test set to a float between 0 to 1
-x_train, x_test = x_train / 255.0, x_test / 255.0
+# load 32 180x180 images simultaneously
+batch_size = 32
+img_height = 180
+img_width = 180
 
-model = tf.keras.models.Sequential(
+# Tensorflow's builtin algorithm to optimize the memory allocation
+AUTOTUNE = tf.data.AUTOTUNE
+
+# Number of different possible labels/outputs
+num_classes = 5
+
+train_ds = keras.utils.image_dataset_from_directory(
+    data_dir,
+    # Use 20 percent of the dataset for testing/validation (keep the currect answers)
+    validation_split=0.2,
+    # leave 80% for training
+    subset="training",
+    seed=123,
+    # convert all photos to 180x180
+    image_size=(img_height, img_width),
+    # split the images into batches in a list, each item is a group of 32 images
+    # the shape of each item is a tensor (multidimentional vector) with these properties  ( 32 (num of images), 180 , 180 (width/height), 3 (color channels))
+    batch_size=batch_size,
+)
+
+val_ds = keras.utils.image_dataset_from_directory(
+    data_dir,
+    validation_split=0.2,
+    # Use 20 percent for training (automatically splits minority to validation)
+    subset="validation",
+    # Same seed so the training output and validation on said training can be linked together
+    seed=123,
+    image_size=(img_height, img_width),
+    batch_size=batch_size,
+)
+
+# Define a layer to rescale all 3 rgb values to a float between 0 and 1, large inputs can skew the data
+normalization_layer = keras.layers.Rescaling(1.0 / 255)
+
+# Put images in cache while training with them (.cache) and preprocess data before executing the model (prefetch) for better performance
+train_ds = train_ds.cache().prefetch(buffer_size=AUTOTUNE)
+
+model = keras.models.Sequential(
     [
-        # Turn a grid of float values into a FLAT 1D Array/list
-        tf.keras.layers.Flatten(input_shape=(28, 28)),
-        # Randomly assigns wheights to each value to bring it closer to the output; these wheights change somewhatrandomly based on the loss function
-        # Relu disregards negative numbers and sets them to 0 (it's impossible for a image to have negative pixel value so that would just be wrong)
-        tf.keras.layers.Dense(128, activation="relu"),
-        # Randomly prune some of the data to avoid overtraining/overfitting on a specific pattern
-        tf.keras.layers.Dropout(0.2),
-        # Rank each possible guess (0-9) on how likely the AI thinks its correct
-        tf.keras.layers.Dense(10),
+        normalization_layer,
+        # seperate the red, green, and blue values into seperate 2d planes with the dimensions of the image
+        keras.layers.Conv2D(32, 3, activation="relu"),
+        keras.layers.MaxPool2D(),
+        keras.layers.Conv2D(32, 3, activation="relu"),
+        keras.layers.MaxPool2D(),
+        keras.layers.Conv2D(32, 3, activation="relu"),
+        keras.layers.MaxPool2D(),
+        # Take the grids and FLATTEN them into a 1D array
+        keras.layers.Flatten(),
+        # Apply wheights, these are initially random but change based on the loss function
+        keras.layers.Dense(128, activation="relu"),
+        # Ranks each option on how much chance the AI thinks it has to be the correct option, these guesses then get rated by the loss function
+        keras.layers.Dense(num_classes),
     ]
 )
 
-# Go through the layers for the first image
-predictions = model(x_train[:1]).numpy()
+model.compile(
+    optimizer="adam",
+    # standard loss function to measure how far the rated probability of each guess is from the actual guess
+    loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=["accuracy"],
+)
 
-# Turn each ranking into a percentage relative to other values
-tf.nn.softmax(predictions).numpy()
-
-loss_fn = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
-
-# Compare the predictions versus the actual value and rank how far each of them was
-# Example: if the AI gave "3" a high probabiliity, and the answer was actually 1, the loss would be high, if it guessed 1 as high priority
-loss_fn(y_train[:1], predictions).numpy()
-
-# Compile the model
-model.compile(optimizer="adam", loss=loss_fn, metrics=["accuracy"])
-
-# Fit its guesses *against* y_train, which contains the correct answers, run the training 10 times
-model.fit(x_train, y_train, epochs=10)
-
-# Check how good the model performs on a seperate database from the one it was trained on
-model.evaluate(x_test, y_test, verbose=2)
+# Define a fitness  function for what input to train with, what to train against, and how many times per run
+model.fit(train_ds, validation_data=val_ds, epochs=10)
