@@ -1,4 +1,5 @@
 import tensorflow as tf
+import matplotlib.pyplot as plt
 from tensorflow import keras
 import tensorflow_datasets as tfds
 
@@ -15,9 +16,15 @@ AUTOTUNE = tf.data.AUTOTUNE
 # Fetch a database of RGB images of flowers with their correct names
 (train_ds, val_ds), metadata = tfds.load(
     "tf_flowers",
+    # Download into ./data
+    data_dir="data/tfds",
+    # Use 80% for training, 20% for val
     split=["train[:80%]", "train[80%:]"],
+    # Turn dictionaries with metadata into flat tuples, easier to map
     as_supervised=True,
+    # Inclode metadata (such as number of classes that we use later)
     with_info=True,
+    # Randomize the shards (groups of files) so the AI doesn't overfit for a single pattern
     shuffle_files=True,
 )
 
@@ -78,5 +85,33 @@ model.compile(
     metrics=["accuracy"],
 )
 
-# Define a fitness  function for what input to train with, what to train against, and how many times per run
-model.fit(train_ds, validation_data=val_ds, epochs=10)
+# Define a fitness function for what input to train with, what to train against, and how many times per run
+# Store a log of the results per epoch in history
+epochs = 40
+history = model.fit(train_ds, validation_data=val_ds, epochs=epochs)
+model.evaluate(val_ds, verbose=2)
+model.summary()
+
+
+# Visualize accuracy and loss
+acc = history.history["accuracy"]
+val_acc = history.history["val_accuracy"]
+loss = history.history["loss"]
+val_loss = history.history["val_loss"]
+epochs_range = range(epochs)
+
+plt.figure(figsize=(8, 8))
+plt.subplot(1, 2, 1)
+plt.plot(epochs_range, acc, label="Training Accuracy")
+plt.plot(epochs_range, val_acc, label="Validation Accuracy")
+plt.legend(loc="lower right")
+plt.title("Training and Validation Accuracy")
+plt.savefig("training/visualization/accuracy.png")
+
+plt.figure(figsize=(8, 8))
+plt.subplot(1, 2, 1)
+plt.plot(epochs_range, loss, label="Training Loss")
+plt.plot(epochs_range, val_loss, label="Validation Loss")
+plt.legend(loc="upper right")
+plt.title("Training and Validation Loss")
+plt.savefig("training/visualization/loss.png")

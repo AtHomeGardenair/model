@@ -40,10 +40,18 @@
     hello         # Run scripts directly
     git --version # Use packages
 
-    for libdir in "$VIRTUAL_ENV"/lib/python*/site-packages/nvidia/*/lib; do
-      if [ -d "$libdir" ]; then
-        export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$libdir"
-      fi
+    # The tensorflow[and-cuda] wheels install CUDA/cuDNN .so files here.
+    # Add these paths unconditionally: non-existent directories in
+    # LD_LIBRARY_PATH are ignored by the loader, but a path that is only
+    # added once the directory exists is too late for an already-running
+    # shell (e.g. the first shell entry, before `uv sync` has installed
+    # the wheels).
+    venv="$VIRTUAL_ENV"
+    if [ -z "$venv" ]; then venv="$DEVENV_ROOT/.devenv/state/venv"; fi
+    for pyverdir in "$venv"/lib/python*; do
+      for pkg in cublas cuda_cupti cuda_nvcc cuda_nvrtc cuda_runtime cudnn cufft curand cusolver cusparse nccl nvjitlink; do
+        export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$pyverdir/site-packages/nvidia/$pkg/lib"
+      done
     done
     if [ -d /run/opengl-driver/lib ]; then
       export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/run/opengl-driver/lib"
