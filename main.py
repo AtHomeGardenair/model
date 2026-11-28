@@ -1,6 +1,9 @@
+from curses import meta
+
 import tensorflow as tf
 import matplotlib.pyplot as plt
 from tensorflow import keras
+import numpy as np
 import tensorflow_datasets as tfds
 
 # TODO: load other datasets
@@ -31,6 +34,9 @@ AUTOTUNE = tf.data.AUTOTUNE
 # Number of different possible labels/outputs)
 num_classes = metadata.features["label"].num_classes
 
+# Names of the classes, final possible outputs
+class_names = metadata.features["label"].names
+
 
 # Convert all images to 180x180
 def preprocess(image, label):
@@ -49,6 +55,8 @@ train_ds = (
     .prefetch(buffer_size=AUTOTUNE)
 )
 
+print(class_names)
+
 val_ds = (
     val_ds.map(preprocess, num_parallel_calls=AUTOTUNE)
     .cache()
@@ -60,6 +68,17 @@ val_ds = (
 
 model = keras.models.Sequential(
     [
+        ## Data Augmentation
+        # Before this, the accuracy graphs show the model very accurate for the training set, but way less accurate for the validation set
+        # Meaning the model has been overfit to the training set and cannot genralize to recognize other images
+        # Data augmentation adds random, realistic variation to the data to break uneeded patterns and pick up on the real ones
+        # Randomly flip images horizontaly, this happens individually per image so the shape is height * width * 3 color channels
+        keras.layers.RandomFlip("horizontal", input_shape=(img_height, img_width, 3)),
+        # Randomly rotate each image
+        keras.layers.RandomRotation(0.1),
+        # Randomly rotate each image
+        keras.layers.RandomZoom(0.1),
+        # All changes above are possible transformations for an actual image, camera flip, different angle, wierd zoom
         #  rescale all 3 rgb values to a float between 0 and 1, large inputs can skew the data
         keras.layers.Rescaling(1.0 / 255),
         # seperate the red, green, and blue values into seperate 2d planes with the dimensions of the image
@@ -71,10 +90,12 @@ model = keras.models.Sequential(
         keras.layers.MaxPool2D(),
         # Take the grids and FLATTEN them into a single 1D array
         keras.layers.Flatten(),
+        # Randomly remove 20% of the data (set it to 0) so the AI trains a different batch each time
+        keras.layers.Dropout(0.2),
         # Apply wheights, these are initially random but change based on the loss function
         keras.layers.Dense(128, activation="relu"),
         # Ranks each option on how much chance the AI thinks it has to be the correct option, these guesses then get rated by the loss function
-        keras.layers.Dense(num_classes),
+        keras.layers.Dense(num_classes, name="outputs"),
     ]
 )
 
@@ -90,8 +111,9 @@ model.compile(
 epochs = 40
 history = model.fit(train_ds, validation_data=val_ds, epochs=epochs)
 model.evaluate(val_ds, verbose=2)
-model.summary()
 
+# Print a summary of the inputs/outputs at each layer
+model.summary()
 
 # Visualize accuracy and loss
 acc = history.history["accuracy"]
@@ -100,6 +122,7 @@ loss = history.history["loss"]
 val_loss = history.history["val_loss"]
 epochs_range = range(epochs)
 
+# Compare training accuracy with validation accuracy to see how well the model genralizes
 plt.figure(figsize=(8, 8))
 plt.subplot(1, 2, 1)
 plt.plot(epochs_range, acc, label="Training Accuracy")
@@ -115,3 +138,30 @@ plt.plot(epochs_range, val_loss, label="Validation Loss")
 plt.legend(loc="upper right")
 plt.title("Training and Validation Loss")
 plt.savefig("training/visualization/loss.png")
+
+
+# Testing on new unseen data
+sunflower_url = "https://storage.googleapis.com/download.tensorflow.org/example_images/592px-Red_sunflower.jpg"
+sunflower_path = keras.utils.get_file("Red_sunflower", origin=sunflower_url)
+
+img = keras.utils.load_img(sunflower_path, target_size=(img_height, img_width))
+
+img_array = keras.utils.img_to_array(img)
+img_array = tf.expand_dims(img_array, 0)
+
+predictions = model.predict(img_array)
+score = tf.nn.softmax(predictions[0])
+
+print(
+    "This image most likely belongs to {} with a {:.2f} percent confidence.".format(
+        class_names[np.argmax(score)], 100 * np.max(score)
+    )
+)
+
+# Compress the model using TFLite to make it usable on device
+converter = tf.lite.TFLiteConverter.from_keras_model(model)
+tflite_model = converter.convert()
+
+# Save the smaller model
+with open("training/model/model.tflite", "wb") as f:
+    f.write(tflite_model)
