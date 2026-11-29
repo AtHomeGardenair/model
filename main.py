@@ -11,6 +11,7 @@ CLASS_NAMES_PATH = "training/model/class_names.json"
 
 # TODO: load other datasets
 
+
 # load 32 180x180 images simultaneously during training
 batch_size = 32
 img_height = 180
@@ -18,7 +19,7 @@ img_width = 180
 
 parser = argparse.ArgumentParser(description="Sets retraining")
 parser.add_argument(
-    "--retrain", action="store_true", help="wether to retrain or only test"
+    "--retrain", action="store_true", help="whether to retrain or only test"
 )
 args = parser.parse_args()
 
