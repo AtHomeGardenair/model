@@ -20,5 +20,9 @@ devenv.local.yaml
 # pre-commit
 .pre-commit-config.yaml
 
-#Datasets
+# Datasets
 data/
+
+# Model
+*.tflite
+class_names.json
