@@ -1,6 +1,7 @@
 import tensorflow as tf
 import matplotlib.pyplot as plt
 from tensorflow import keras
+import hashlib
 import numpy as np
 import tensorflow_datasets as tfds
 
@@ -169,7 +170,9 @@ def compress_model():
 
 def convert_image(picture_url):
     # Convert 1 image into the standard dimensions and put it in an array with one element (the model expects a 3d vector)
-    picture_path = keras.utils.get_file("Flower", origin=picture_url)
+    # Reusing the filename makes keras reuse the cached file instead of the one passed in, so assign a new name each time by hashing it
+    fname = hashlib.sha256(picture_url.encode()).hexdigest() + ".jpg"
+    picture_path = keras.utils.get_file(fname, origin=picture_url)
 
     img = keras.utils.load_img(picture_path, target_size=(img_height, img_width))
 
