@@ -10,6 +10,7 @@ import tensorflow_datasets as tfds
 batch_size = 32
 img_height = 180
 img_width = 180
+retrain = True
 
 # Tensorflow's builtin algorithm to optimize the memory allocation
 AUTOTUNE = tf.data.AUTOTUNE
@@ -110,78 +111,101 @@ epochs = 40
 history = model.fit(train_ds, validation_data=val_ds, epochs=epochs)
 model.evaluate(val_ds, verbose=2)
 
-# Print a summary of the inputs/outputs at each layer
-model.summary()
 
-# Visualize accuracy and loss
-acc = history.history["accuracy"]
-val_acc = history.history["val_accuracy"]
-loss = history.history["loss"]
-val_loss = history.history["val_loss"]
-epochs_range = range(epochs)
+def statistics():
+    """
+    Prints model statistics and compares validation vs training accuracy
+    """
+    model.summary()
+    # Print a summary of the inputs/outputs at each layer
 
-# Compare training accuracy with validation accuracy to see how well the model genralizes
-plt.figure(figsize=(8, 8))
-plt.subplot(1, 2, 1)
-plt.plot(epochs_range, acc, label="Training Accuracy")
-plt.plot(epochs_range, val_acc, label="Validation Accuracy")
-plt.legend(loc="lower right")
-plt.title("Training and Validation Accuracy")
-plt.savefig("training/visualization/accuracy.png")
+    # Visualize accuracy and loss
+    acc = history.history["accuracy"]
+    val_acc = history.history["val_accuracy"]
+    loss = history.history["loss"]
+    val_loss = history.history["val_loss"]
+    epochs_range = range(epochs)
 
-plt.figure(figsize=(8, 8))
-plt.subplot(1, 2, 1)
-plt.plot(epochs_range, loss, label="Training Loss")
-plt.plot(epochs_range, val_loss, label="Validation Loss")
-plt.legend(loc="upper right")
-plt.title("Training and Validation Loss")
-plt.savefig("training/visualization/loss.png")
+    # Compare training accuracy with validation accuracy to see how well the model genralizes
+    plt.figure(figsize=(8, 8))
+    plt.subplot(1, 2, 1)
+    plt.plot(epochs_range, acc, label="Training Accuracy")
+    plt.plot(epochs_range, val_acc, label="Validation Accuracy")
+    plt.legend(loc="lower right")
+    plt.title("Training and Validation Accuracy")
+    plt.savefig("training/visualization/accuracy.png")
+
+    plt.figure(figsize=(8, 8))
+    plt.subplot(1, 2, 1)
+    plt.plot(epochs_range, loss, label="Training Loss")
+    plt.plot(epochs_range, val_loss, label="Validation Loss")
+    plt.legend(loc="upper right")
+    plt.title("Training and Validation Loss")
+    plt.savefig("training/visualization/loss.png")
 
 
-# Testing on new unseen data
-sunflower_url = "https://c8.alamy.com/comp/2C28FYM/sunflower-helianthus-annuus-close-up-of-the-flower-head-2C28FYM.jpg"
-sunflower_path = keras.utils.get_file("Red_sunflower", origin=sunflower_url)
+if retrain:
+    statistics()
 
-img = keras.utils.load_img(sunflower_path, target_size=(img_height, img_width))
-
-img_array = keras.utils.img_to_array(img)
-img_array = tf.expand_dims(img_array, 0)
-
-predictions = model.predict(img_array)
-score = tf.nn.softmax(predictions[0])
-
-print(
-    "This image most likely belongs to {} with a {:.2f} percent confidence.".format(
-        class_names[np.argmax(score)], 100 * np.max(score)
-    )
-)
-
+#
 # Compress the model using TFLite to make it usable on device
-converter = tf.lite.TFLiteConverter.from_keras_model(model)
-tflite_model = converter.convert()
 
-# Save the smaller model
-with open("training/model/model.tflite", "wb") as f:
-    f.write(tflite_model)
 
-# Prep the model for running
+def compress_model():
 
-TF_MODLE_FILE_PATH = "training/model/model.tflite"
+    converter = tf.lite.TFLiteConverter.from_keras_model(model)
+    tflite_model = converter.convert()
 
-interpreter = tf.lite.Interpreter(model_path=TF_MODLE_FILE_PATH)
-print(interpreter.get_signature_list())
-classify_lite = interpreter.get_signature_runner("serving_default")
+    # Save the smaller model
+    with open("training/model/model.tflite", "wb") as f:
+        f.write(tflite_model)
 
-print(classify_lite.get_input_details())
-print(classify_lite.get_output_details())
+    TF_MODLE_FILE_PATH = "training/model/model.tflite"
 
-predictions_lite = classify_lite(keras_tensor=img_array)["output_0"]
-score_lite = tf.nn.softmax(predictions_lite[0])
+    interpreter = tf.lite.Interpreter(model_path=TF_MODLE_FILE_PATH)
+    classify_lite = interpreter.get_signature_runner("serving_default")
+    return classify_lite
 
-print(
-    "This image most likely belongs to {} with a {:.2f} percent confidence.".format(
-        class_names[np.argmax(score_lite)], 100 * np.max(score_lite)
+
+def convert_image(picture_url):
+    # Convert 1 image into the standard dimensions and put it in an array with one element (the model expects a 3d vector)
+    picture_path = keras.utils.get_file("Flower", origin=picture_url)
+
+    img = keras.utils.load_img(picture_path, target_size=(img_height, img_width))
+
+    img_array = keras.utils.img_to_array(img)
+    img_array = tf.expand_dims(img_array, 0)
+    return img_array
+
+
+def print_output(score):
+    print(
+        "This is most likely a {} ({:.2f}% confidence).".format(
+            class_names[np.argmax(score)][:-1], 100 * np.max(score)
+        )
     )
-)
 
-print(np.max(np.abs(predictions - predictions_lite)))
+
+def test_big(img_array):
+    predictions = model.predict(img_array)
+    score = tf.nn.softmax(predictions[0])
+
+    print_output(score)
+
+
+def test_small(img_array, classify_lite):
+    predictions_lite = classify_lite(keras_tensor=img_array)["output_0"]
+    score_lite = tf.nn.softmax(predictions_lite[0])
+
+    print_output(score_lite)
+
+
+picture_url = input("Please enter an image url: ")
+
+
+converted_image = convert_image(picture_url)
+
+# test_big(converted_image)
+test_small(converted_image, compress_model())
+
+# print(np.max(np.abs(predictions - predictions_lite)))
