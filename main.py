@@ -1,4 +1,5 @@
 import tensorflow as tf
+import argparse
 import matplotlib.pyplot as plt
 from tensorflow import keras
 import hashlib
@@ -14,7 +15,14 @@ CLASS_NAMES_PATH = "training/model/class_names.json"
 batch_size = 32
 img_height = 180
 img_width = 180
-retrain = True
+
+parser = argparse.ArgumentParser(description="Sets retraining")
+parser.add_argument(
+    "--retrain", action="store_true", help="wether to retrain or only test"
+)
+args = parser.parse_args()
+
+retrain = args.retrain
 
 # Tensorflow's builtin algorithm to optimize the memory allocation
 AUTOTUNE = tf.data.AUTOTUNE
@@ -121,7 +129,7 @@ def train_model(num_classes, train_ds, val_ds, epochs):
     # Define a fitness function for what input to train with, what to train against, and how many times per run
     # Store a log of the results per epoch in history
     history = model.fit(train_ds, validation_data=val_ds, epochs=epochs)
-    model.evaluate(val_ds, verbose=2)
+    print(model.evaluate(val_ds, verbose=2))
 
     return (model, history)
 
@@ -242,7 +250,3 @@ def test_big(model, img_array, class_names):
     score = tf.nn.softmax(predictions[0])
 
     print_output(score, class_names)
-
-
-# test_big(converted_image, class_names)
-# print(np.max(np.abs(predictions - predictions_lite)))
