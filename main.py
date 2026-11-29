@@ -172,7 +172,9 @@ def convert_image(picture_url):
     # Convert 1 image into the standard dimensions and put it in an array with one element (the model expects a 3d vector)
     # Reusing the filename makes keras reuse the cached file instead of the one passed in, so assign a new name each time by hashing it
     fname = hashlib.sha256(picture_url.encode()).hexdigest() + ".jpg"
-    picture_path = keras.utils.get_file(fname, origin=picture_url)
+    picture_path = keras.utils.get_file(
+        fname, origin=picture_url, cache_dir="./data/keras/"
+    )
 
     img = keras.utils.load_img(picture_path, target_size=(img_height, img_width))
 
@@ -184,7 +186,7 @@ def convert_image(picture_url):
 def print_output(score):
     print(
         "This is most likely a {} ({:.2f}% confidence).".format(
-            class_names[np.argmax(score)][:-1], 100 * np.max(score)
+            class_names[np.argmax(score)].rstrip("s"), 100 * np.max(score)
         )
     )
 
