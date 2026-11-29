@@ -1,5 +1,3 @@
-from curses import meta
-
 import tensorflow as tf
 import matplotlib.pyplot as plt
 from tensorflow import keras
@@ -141,7 +139,7 @@ plt.savefig("training/visualization/loss.png")
 
 
 # Testing on new unseen data
-sunflower_url = "https://storage.googleapis.com/download.tensorflow.org/example_images/592px-Red_sunflower.jpg"
+sunflower_url = "https://c8.alamy.com/comp/2C28FYM/sunflower-helianthus-annuus-close-up-of-the-flower-head-2C28FYM.jpg"
 sunflower_path = keras.utils.get_file("Red_sunflower", origin=sunflower_url)
 
 img = keras.utils.load_img(sunflower_path, target_size=(img_height, img_width))
@@ -165,3 +163,25 @@ tflite_model = converter.convert()
 # Save the smaller model
 with open("training/model/model.tflite", "wb") as f:
     f.write(tflite_model)
+
+# Prep the model for running
+
+TF_MODLE_FILE_PATH = "training/model/model.tflite"
+
+interpreter = tf.lite.Interpreter(model_path=TF_MODLE_FILE_PATH)
+print(interpreter.get_signature_list())
+classify_lite = interpreter.get_signature_runner("serving_default")
+
+print(classify_lite.get_input_details())
+print(classify_lite.get_output_details())
+
+predictions_lite = classify_lite(keras_tensor=img_array)["output_0"]
+score_lite = tf.nn.softmax(predictions_lite[0])
+
+print(
+    "This image most likely belongs to {} with a {:.2f} percent confidence.".format(
+        class_names[np.argmax(score_lite)], 100 * np.max(score_lite)
+    )
+)
+
+print(np.max(np.abs(predictions - predictions_lite)))
