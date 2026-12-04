@@ -5,6 +5,7 @@ from tensorflow import keras
 import hashlib
 import numpy as np
 import tensorflow_datasets as tfds
+from scipy import io
 import json
 
 CLASS_NAMES_PATH = "training/model/class_names.json"
@@ -39,8 +40,11 @@ def load_tfds(name, splits):
         name,
         data_dir="data/tfds",
         split=splits,
+        # Turn dictionaries with metadata into flat tuples, easier to map
         as_supervised=True,
+        # Inclode metadata (such as number of classes that we use later)
         with_info=True,
+        # Randomize the shards (groups of files) so the AI doesn't overfit for a single pattern
         shuffle_files=True,
     )
     return datasets, info
@@ -48,12 +52,22 @@ def load_tfds(name, splits):
 
 def load_data():
     # Fetch a database of RGB images of flowers with their correct names, formatted correctly
-    (train_ds, val_ds), metadata = load_tfds(
+    (flowers_train, flowers_val), flowers_info = load_tfds(
         "tf_flowers", ["train[:80%]", "train[80%:]"]
     )
+    (oxford_train, oxford_val), oxford_info = load_tfds(
+        "oxford_flowers102", ["train", "validation"]
+    )
 
-    train_ds = (
-        train_ds.map(preprocess, num_parallel_calls=AUTOTUNE)
+    # Names of the classes, final possible outputs
+    flowers_names = flowers_info.features["label"].names
+    oxford_names = oxford_info.features["label"].names
+    class_names = flowers_names + oxford_names
+    print(class_names)
+    exit()
+
+    flowers_train = (
+        flowers_train.map(preprocess, num_parallel_calls=AUTOTUNE)
         # Load images into cache
         .cache()
         # Shuffle randomly
@@ -64,8 +78,8 @@ def load_data():
         .prefetch(buffer_size=AUTOTUNE)
     )
 
-    val_ds = (
-        val_ds.map(preprocess, num_parallel_calls=AUTOTUNE)
+    flowers_val = (
+        flowers_val.map(preprocess, num_parallel_calls=AUTOTUNE)
         .cache()
         .shuffle(1000, seed=123)
         .batch(batch_size)
@@ -73,12 +87,9 @@ def load_data():
     )
 
     # Number of different possible labels/outputs)
-    num_classes = metadata.features["label"].num_classes
+    num_classes = flowers_info.features["label"].num_classes
 
-    # Names of the classes, final possible outputs
-    class_names = metadata.features["label"].names
-
-    return train_ds, val_ds, num_classes, class_names
+    return flowers_train, flowers_val, num_classes, class_names
 
 
 def create_model(num_classes):
