@@ -34,20 +34,22 @@ def preprocess(image, label):
     return tf.image.resize(image, (img_height, img_width)), label
 
 
+def load_tfds(name, splits):
+    datasets, info = tfds.load(
+        name,
+        data_dir="data/tfds",
+        split=splits,
+        as_supervised=True,
+        with_info=True,
+        shuffle_files=True,
+    )
+    return datasets, info
+
+
 def load_data():
     # Fetch a database of RGB images of flowers with their correct names, formatted correctly
-    (train_ds, val_ds), metadata = tfds.load(
-        "tf_flowers",
-        # Download into ./data
-        data_dir="data/tfds",
-        # Use 80% for training, 20% for val
-        split=["train[:80%]", "train[80%:]"],
-        # Turn dictionaries with metadata into flat tuples, easier to map
-        as_supervised=True,
-        # Inclode metadata (such as number of classes that we use later)
-        with_info=True,
-        # Randomize the shards (groups of files) so the AI doesn't overfit for a single pattern
-        shuffle_files=True,
+    (train_ds, val_ds), metadata = load_tfds(
+        "tf_flowers", ["train[:80%]", "train[80%:]"]
     )
 
     train_ds = (
