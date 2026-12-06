@@ -53,25 +53,24 @@ def load_tfds(name, splits):
 
 
 def load_data():
-    # Fetch a database of RGB images of flowers with their correct names, formatted correctly
-    (flowers_train, flowers_val), flowers_info = load_tfds(
-        "tf_flowers", ["train[:80%]", "train[80%:]"]
-    )
-    (oxford_train, oxford_val), oxford_info = load_tfds(
-        "oxford_flowers102", ["train", "validation"]
-    )
+    # Every dataset we train on: (tfds name, [train split, validation split]).
+    # Add new datasets here.
+    sources = [
+        ("tf_flowers", ["train[:80%]", "train[80%:]"]),
+        ("oxford_flowers102", ["train", "validation"]),
+    ]
 
-    # Names of the classes, final possible outputs
-    flowers_names = flowers_info.features["label"].names
-    oxford_names = oxford_info.features["label"].names
-    class_names = flowers_names + oxford_names
-    # print(class_names)
+    # Fetch a database of RGB images of flowers with their correct names, formatted correctly
+    loaded = []
+    for name, splits in sources:
+        (train, val), info = load_tfds(name, splits)
+        loaded.append((train, val, info))
 
     ALIASES = {
-        "common dandelion": "dandelion",  # Taraxacum officinale
-        "sunflower": "sunflower",  # Helianthus annuus
+        "common dandelion": "dandelion",
+        "sunflower": "sunflower",
         "sunflowers": "sunflower",
-        "rose": "rose",  # Rosa
+        "rose": "rose",
         "roses": "rose",
     }
 
@@ -79,36 +78,37 @@ def load_data():
         return ALIASES.get(name.strip().lower(), name.strip().lower())
 
     # Build stable global class list + name->id map (first-seen order).
-    all_names = flowers_names + oxford_names
     class_names = []
     name_to_id = {}
-    for name in all_names:
-        canon = canonicalize(name)
-        if canon not in name_to_id:
-            name_to_id[canon] = len(class_names)
-            class_names.append(canon)
-
-    flowers_map = tf.constant(
-        [name_to_id[canonicalize(n)] for n in flowers_names], dtype=tf.int64
-    )
-    oxford_map = tf.constant(
-        [name_to_id[canonicalize(n)] for n in oxford_names], dtype=tf.int64
-    )
+    for _, _, info in loaded:
+        for name in info.features["label"].names:
+            canon = canonicalize(name)
+            if canon not in name_to_id:
+                name_to_id[canon] = len(class_names)
+                class_names.append(canon)
 
     def relabel(mapping):
         return lambda image, label: (image, tf.gather(mapping, label))
 
-    # Repeat each souce indefenitely and let it be a random sample, that way it doesnt train on the same pictures 80 times over
-    flowers_stream = flowers_train.map(relabel(flowers_map)).repeat()
-    oxford_stream = oxford_train.map(relabel(oxford_map)).repeat()
+    train_streams = []
+    val_sets = []
+    weights = []
+    for train, val, info in loaded:
+        source_names = info.features["label"].names
+        mapping = tf.constant(
+            [name_to_id[canonicalize(n)] for n in source_names], dtype=tf.int64
+        )
+        # Repeat each souce indefenitely and let it be a random sample, that way it doesnt train on the same pictures 80 times over
+        train_streams.append(train.map(relabel(mapping)).repeat())
+        val_sets.append(val.map(relabel(mapping)))
+        # Weigh each dataset by how many classes it has
+        weights.append(len(source_names))
 
-    # Tf_flowers has 5 classes, oxford has a 102, weigh them according to their proportion
-    weights = [5 / 107, 102 / 107]
+    # Tf_flowers has 5 classes, oxford has 102, weigh them according to their proportion
+    weights = [w / sum(weights) for w in weights]
 
-    mixed = tf.data.Dataset.sample_from_datasets(
-        [flowers_stream, oxford_stream], weights, 123
-    )
-    # tf.gather splices tensors based on index, here it will help remap all images in tf_flowers and oxford_flowers102 to their new global indexes in flowers_map and oxford_map following the new combined class names
+    mixed = tf.data.Dataset.sample_from_datasets(train_streams, weights, 123)
+    # tf.gather splices tensors based on index, here it will help remap all images to their new global indexes following the combined class names
 
     # Put the dataset definitions into a function so it can be reused
     def pipeline(ds):
@@ -122,16 +122,17 @@ def load_data():
             .prefetch(buffer_size=AUTOTUNE)
         )
 
-    # Sample 100 from both sets in the proportions defined above, so 4% (5/107) of the images are from tf_flowers, the rest from oxford.
+    # Sample 100 batches in the proportions defined above, so 4% (5/107) of the images are from tf_flowers, the rest from oxford.
     train_ds = pipeline(mixed).take(100)
 
-    val_ds = pipeline(
-        flowers_val.map(relabel(flowers_map)).concatenate(
-            oxford_val.map(relabel(oxford_map))
-        )
-    )
+    # Join every validation split into a single dataset
+    val_combined = val_sets[0]
+    for ds in val_sets[1:]:
+        val_combined = val_combined.concatenate(ds)
 
-    # Set the number of classes to the total between 2 datasets
+    val_ds = pipeline(val_combined)
+
+    # Set the number of classes to the total between all datasets
     num_classes = len(class_names)
     return train_ds, val_ds, num_classes, class_names
 
