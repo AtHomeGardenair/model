@@ -1,3 +1,5 @@
+import enum
+
 import tensorflow as tf
 import argparse
 import matplotlib.pyplot as plt
@@ -273,12 +275,25 @@ def convert_image(picture_url):
     return img_array
 
 
-def print_output(score, class_names):
-    print(
-        "This is most likely a {} ({:.2f}% confidence).".format(
-            class_names[np.argmax(score)].rstrip("s"), 100 * np.max(score)
+def print_output(score, class_names, top=5, min_confidence=0.10):
+    # Put all scores per class in a flat list
+    score = np.asarray(score)
+    # sort by decending order of confidence
+    top_indicies = np.argsort(score)[::-1][:top]
+    best = top_indicies[0]
+
+    # Always show the top guess, indicate when unsure
+    if score[best] < min_confidence:
+        print(
+            f"Uncertain. Best guess: {class_names[best]} ({score[best]:.2%}) confidence"
         )
-    )
+        return
+
+    for rank, i in enumerate(top_indicies, start=1):
+        # Dont print scores less than 10% confident
+        if score[i] < min_confidence:
+            break
+        print(f"{rank}. {class_names[i]}: {score[i]:.2%}")
 
 
 def test_small(img_array, classify_lite, class_names):
