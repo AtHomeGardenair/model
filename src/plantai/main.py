@@ -1,19 +1,16 @@
-import enum
-
-import tensorflow as tf
 import argparse
-import matplotlib.pyplot as plt
-from tensorflow import keras
+import enum
 import hashlib
-import numpy as np
-import tensorflow_datasets as tfds
-from scipy import io
 import json
 
+import matplotlib.pyplot as plt
+import numpy as np
+import tensorflow as tf
+import tensorflow_datasets as tfds
+from scipy import io
+from tensorflow import keras
+
 CLASS_NAMES_PATH = "training/model/class_names.json"
-
-# TODO: load other datasets
-
 
 # load 32 180x180 images simultaneously during training
 batch_size = 32
@@ -25,7 +22,6 @@ parser.add_argument(
     "--retrain", action="store_true", help="whether to retrain or only test"
 )
 args = parser.parse_args()
-
 retrain = args.retrain
 
 # Tensorflow's builtin algorithm to optimize the memory allocation
@@ -55,6 +51,7 @@ def load_tfds(name, splits):
 def load_data():
     # Every dataset we train on: (tfds name, [train split, validation split]).
     # Add new datasets here.
+    # TODO: load other datasets
     sources = [
         ("tf_flowers", ["train[:80%]", "train[80%:]"]),
         ("oxford_flowers102", ["train", "validation"]),
@@ -87,6 +84,7 @@ def load_data():
                 name_to_id[canon] = len(class_names)
                 class_names.append(canon)
 
+    # tf.gather splices tensors based on index, here it will help remap all images to their new global indexes following the combined class names
     def relabel(mapping):
         return lambda image, label: (image, tf.gather(mapping, label))
 
@@ -108,7 +106,6 @@ def load_data():
     weights = [w / sum(weights) for w in weights]
 
     mixed = tf.data.Dataset.sample_from_datasets(train_streams, weights, 123)
-    # tf.gather splices tensors based on index, here it will help remap all images to their new global indexes following the combined class names
 
     # Put the dataset definitions into a function so it can be reused
     def pipeline(ds):
@@ -138,7 +135,6 @@ def load_data():
 
 
 def create_model(num_classes):
-
     # Add a MobileNetV2 layer (called a "pretrained backbone") so I don't have to teach the model basic stuff like shapes
     backbone = keras.applications.MobileNetV2(
         input_shape=(img_height, img_width, 3),
@@ -211,8 +207,8 @@ def statistics(model, history, epochs):
     """
     Prints model statistics and compares validation vs training accuracy and loss
     """
-    model.summary()
     # Print a summary of the inputs/outputs at each layer
+    model.summary()
 
     # Visualize accuracy and loss
     acc = history.history["accuracy"]
@@ -244,7 +240,6 @@ def statistics(model, history, epochs):
 
 
 def compressed_model_save(model):
-
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     tflite_model = converter.convert()
 
@@ -254,7 +249,6 @@ def compressed_model_save(model):
 
 
 def compressed_model_load():
-
     TF_MODEL_FILE_PATH = "training/model/model.tflite"
     interpreter = tf.lite.Interpreter(model_path=TF_MODEL_FILE_PATH)
     classify_lite = interpreter.get_signature_runner("serving_default")
@@ -304,6 +298,13 @@ def test_small(img_array, classify_lite, class_names):
     print_output(score_lite, class_names)
 
 
+def test_big(model, img_array, class_names):
+    predictions = model.predict(img_array)
+    score = tf.nn.softmax(predictions[0])
+
+    print_output(score, class_names)
+
+
 def main():
     if retrain:
         epochs = 25
@@ -329,10 +330,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-def test_big(model, img_array, class_names):
-    predictions = model.predict(img_array)
-    score = tf.nn.softmax(predictions[0])
-
-    print_output(score, class_names)
