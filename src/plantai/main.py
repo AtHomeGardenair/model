@@ -133,29 +133,35 @@ def load_data():
 
 def create_model(num_classes):
 
+    # Add a MobileNetV2 layer (called a "pretrained backbone") so I don't have to teach the model basic stuff like shapes
+    backbone = keras.applications.MobileNetV2(
+        input_shape=(img_height, img_width, 3),
+        include_top=False,
+        weights="imagenet",
+    )
+
+    # MobileNetV2 is already trained to tell shapes and borders apart from each other so we dont need to adjust the weights
+    backbone.trainable = False
+
     model = keras.models.Sequential(
         [
-            ## Data Augmentation
+            # Standardize the input
+            keras.Input(shape=(img_height, img_width, 3), name="keras_tensor"),
+            ## Data Augmentation (Training only)
             # Before this, the accuracy graphs show the model very accurate for the training set, but way less accurate for the validation set
             # Meaning the model has been overfit to the training set and cannot genralize to recognize other images
             # Data augmentation adds random, realistic variation to the data to break uneeded patterns and pick up on the real ones
             # Randomly flip images horizontaly, this happens individually per image so the shape is height * width * 3 color channels
-            keras.layers.RandomFlip(
-                "horizontal", input_shape=(img_height, img_width, 3)
-            ),
+            keras.layers.RandomFlip("horizontal"),
             # Randomly rotate each image
             keras.layers.RandomRotation(0.1),
             # Randomly rotate each image
             keras.layers.RandomZoom(0.1),
             # All changes above are possible transformations for an actual image, camera flip, different angle, wierd zoom
-            #  rescale all 3 rgb values to a float between 0 and 1, large inputs can skew the data
-            keras.layers.Rescaling(1.0 / 255),
-            # Add a MobileNetV2 layer so I don't have to teach the model basic stuff like shapes
-            keras.applications.MobileNetV2(
-                input_shape=(img_height, img_width, 3),
-                include_top=False,
-                weights="imagenet",
-            ),
+            #  rescale all 3 rgb values to a float between -1 and 1, as expected by MobileNetV2
+            keras.layers.Rescaling(1.0 / 127.5, offset=-1),
+            # Call MobileNet
+            backbone,
             # seperate the red, green, and blue values into seperate 2d planes with the dimensions of the image
             # keras.layers.Conv2D(32, 3, activation="relu"),
             # keras.layers.MaxPool2D(),
@@ -164,7 +170,9 @@ def create_model(num_classes):
             # keras.layers.Conv2D(32, 3, activation="relu"),
             # keras.layers.MaxPool2D(),
             # Take the grids and FLATTEN them into a single 1D array
-            keras.layers.Flatten(),
+            # keras.layers.Flatten(),
+            # Take the average of the values for all 1280 of the features per image, there are multiple values because each feature shows up many times in the image
+            keras.layers.GlobalAveragePooling2D(),
             # Randomly remove 20% of the data (set it to 0) so the AI trains a different batch each time
             keras.layers.Dropout(0.2),
             # Apply wheights, these are initially random but change based on the loss function
@@ -279,7 +287,7 @@ def test_small(img_array, classify_lite, class_names):
 
 def main():
     if retrain:
-        epochs = 100
+        epochs = 25
         train_ds, val_ds, num_classes, class_names = load_data()
 
         # Store class_names in a seperate file so they can be reused, and be present without retraining
