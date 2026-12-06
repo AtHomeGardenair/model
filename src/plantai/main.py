@@ -59,14 +59,11 @@ def load_data():
         "oxford_flowers102", ["train", "validation"]
     )
 
-    # tf_flowers has roughly 600 examples per class, oxford has 10 per class and many classes, causing overfitting to the original 5 opitons
-    oxford_train = oxford_train.repeat(60)
-
     # Names of the classes, final possible outputs
     flowers_names = flowers_info.features["label"].names
     oxford_names = oxford_info.features["label"].names
     class_names = flowers_names + oxford_names
-    print(class_names)
+    # print(class_names)
 
     ALIASES = {
         "common dandelion": "dandelion",  # Taraxacum officinale
@@ -96,10 +93,20 @@ def load_data():
         [name_to_id[canonicalize(n)] for n in oxford_names], dtype=tf.int64
     )
 
-    # tf.gather splices tensors based on index, here it will help remap all images in tf_flowers and oxford_flowers102 to their new global indexes in flowers_map and oxford_map following the new combined class names
-
     def relabel(mapping):
         return lambda image, label: (image, tf.gather(mapping, label))
+
+    # Repeat each souce indefenitely and let it be a random sample, that way it doesnt train on the same pictures 80 times over
+    flowers_stream = flowers_train.map(relabel(flowers_map)).repeat()
+    oxford_stream = oxford_train.map(relabel(oxford_map)).repeat()
+
+    # Tf_flowers has 5 classes, oxford has a 102, weigh them according to their proportion
+    weights = [5 / 107, 102 / 107]
+
+    mixed = tf.data.Dataset.sample_from_datasets(
+        [flowers_stream, oxford_stream], weights, 123
+    )
+    # tf.gather splices tensors based on index, here it will help remap all images in tf_flowers and oxford_flowers102 to their new global indexes in flowers_map and oxford_map following the new combined class names
 
     # Put the dataset definitions into a function so it can be reused
     def pipeline(ds):
@@ -113,12 +120,8 @@ def load_data():
             .prefetch(buffer_size=AUTOTUNE)
         )
 
-    # Merge both training datasets and map them according to new classes
-    train_ds = pipeline(
-        flowers_train.map(relabel(flowers_map)).concatenate(
-            oxford_train.map(relabel(oxford_map))
-        )
-    )
+    # Sample 100 from both sets in the proportions defined above, so 4% (5/107) of the images are from tf_flowers, the rest from oxford.
+    train_ds = pipeline(mixed).take(100)
 
     val_ds = pipeline(
         flowers_val.map(relabel(flowers_map)).concatenate(
