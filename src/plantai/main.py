@@ -59,37 +59,76 @@ def load_data():
         "oxford_flowers102", ["train", "validation"]
     )
 
+    # tf_flowers has roughly 600 examples per class, oxford has 10 per class and many classes, causing overfitting to the original 5 opitons
+    oxford_train = oxford_train.repeat(60)
+
     # Names of the classes, final possible outputs
     flowers_names = flowers_info.features["label"].names
     oxford_names = oxford_info.features["label"].names
     class_names = flowers_names + oxford_names
     print(class_names)
-    exit()
 
-    flowers_train = (
-        flowers_train.map(preprocess, num_parallel_calls=AUTOTUNE)
-        # Load images into cache
-        .cache()
-        # Shuffle randomly
-        .shuffle(1000, seed=123)
-        # In batches of 32 images
-        .batch(batch_size)
-        # Preload the next batch while this one is training
-        .prefetch(buffer_size=AUTOTUNE)
+    ALIASES = {
+        "common dandelion": "dandelion",  # Taraxacum officinale
+        "sunflower": "sunflower",  # Helianthus annuus
+        "sunflowers": "sunflower",
+        "rose": "rose",  # Rosa
+        "roses": "rose",
+    }
+
+    def canonicalize(name):
+        return ALIASES.get(name.strip().lower(), name.strip().lower())
+
+    # Build stable global class list + name->id map (first-seen order).
+    all_names = flowers_names + oxford_names
+    class_names = []
+    name_to_id = {}
+    for name in all_names:
+        canon = canonicalize(name)
+        if canon not in name_to_id:
+            name_to_id[canon] = len(class_names)
+            class_names.append(canon)
+
+    flowers_map = tf.constant(
+        [name_to_id[canonicalize(n)] for n in flowers_names], dtype=tf.int64
+    )
+    oxford_map = tf.constant(
+        [name_to_id[canonicalize(n)] for n in oxford_names], dtype=tf.int64
     )
 
-    flowers_val = (
-        flowers_val.map(preprocess, num_parallel_calls=AUTOTUNE)
-        .cache()
-        .shuffle(1000, seed=123)
-        .batch(batch_size)
-        .prefetch(buffer_size=AUTOTUNE)
+    # tf.gather splices tensors based on index, here it will help remap all images in tf_flowers and oxford_flowers102 to their new global indexes in flowers_map and oxford_map following the new combined class names
+
+    def relabel(mapping):
+        return lambda image, label: (image, tf.gather(mapping, label))
+
+    # Put the dataset definitions into a function so it can be reused
+    def pipeline(ds):
+        return (
+            ds.map(preprocess, num_parallel_calls=AUTOTUNE)
+            # Shuffle randomly
+            .shuffle(2000, seed=123)
+            # In batches of 32 images
+            .batch(batch_size)
+            # Preload the next batch while this one is training
+            .prefetch(buffer_size=AUTOTUNE)
+        )
+
+    # Merge both training datasets and map them according to new classes
+    train_ds = pipeline(
+        flowers_train.map(relabel(flowers_map)).concatenate(
+            oxford_train.map(relabel(oxford_map))
+        )
     )
 
-    # Number of different possible labels/outputs)
-    num_classes = flowers_info.features["label"].num_classes
+    val_ds = pipeline(
+        flowers_val.map(relabel(flowers_map)).concatenate(
+            oxford_val.map(relabel(oxford_map))
+        )
+    )
 
-    return flowers_train, flowers_val, num_classes, class_names
+    # Set the number of classes to the total between 2 datasets
+    num_classes = len(class_names)
+    return train_ds, val_ds, num_classes, class_names
 
 
 def create_model(num_classes):
@@ -111,13 +150,19 @@ def create_model(num_classes):
             # All changes above are possible transformations for an actual image, camera flip, different angle, wierd zoom
             #  rescale all 3 rgb values to a float between 0 and 1, large inputs can skew the data
             keras.layers.Rescaling(1.0 / 255),
+            # Add a MobileNetV2 layer so I don't have to teach the model basic stuff like shapes
+            keras.applications.MobileNetV2(
+                input_shape=(img_height, img_width, 3),
+                include_top=False,
+                weights="imagenet",
+            ),
             # seperate the red, green, and blue values into seperate 2d planes with the dimensions of the image
-            keras.layers.Conv2D(32, 3, activation="relu"),
-            keras.layers.MaxPool2D(),
-            keras.layers.Conv2D(32, 3, activation="relu"),
-            keras.layers.MaxPool2D(),
-            keras.layers.Conv2D(32, 3, activation="relu"),
-            keras.layers.MaxPool2D(),
+            # keras.layers.Conv2D(32, 3, activation="relu"),
+            # keras.layers.MaxPool2D(),
+            # keras.layers.Conv2D(32, 3, activation="relu"),
+            # keras.layers.MaxPool2D(),
+            # keras.layers.Conv2D(32, 3, activation="relu"),
+            # keras.layers.MaxPool2D(),
             # Take the grids and FLATTEN them into a single 1D array
             keras.layers.Flatten(),
             # Randomly remove 20% of the data (set it to 0) so the AI trains a different batch each time
@@ -234,7 +279,7 @@ def test_small(img_array, classify_lite, class_names):
 
 def main():
     if retrain:
-        epochs = 40
+        epochs = 100
         train_ds, val_ds, num_classes, class_names = load_data()
 
         # Store class_names in a seperate file so they can be reused, and be present without retraining
