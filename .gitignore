@@ -25,4 +25,3 @@ data/
 
 # Model
 *.tflite
-class_names.json
