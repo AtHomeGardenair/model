@@ -13,11 +13,11 @@ dependencies = [
     "pillow>=13.0.0",
     "scipy>=1.18.1",
     "tensorflow-datasets>=4.9.10",
-    "tensorflow[and-cuda]>=2.21.0",
+    "tensorflow[and-cuda]>=2.22.0",
 ]
 
 [project.scripts]
-plantai = "plantai:main"
+plantai = "plantai.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]

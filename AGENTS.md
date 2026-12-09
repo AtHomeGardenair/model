@@ -7,12 +7,11 @@
 - Keep work focused on training/evaluating/exporting the model, not app features, UI, or device integration.
 - Everything lives in `src/plantai/main.py`: data loading, model, training, TFLite export, inference.
 
-## Setup: devenv + uv
+## Setup: uv
 
-- devenv (Nix) provides the toolchain: Python 3.13, a venv, and uv. `languages.python.uv.sync.enable = true` means entering the shell runs `uv sync`.
-- `devenv shell` enters the environment; `uv add <pkg>` adds a dependency (updates `pyproject.toml` + `uv.lock`); `uv sync` after pulling changes.
-- `devenv.yaml` pins nixpkgs to `cachix/devenv-nixpkgs/rolling`.
-- GPU: `tensorflow[and-cuda]` ships CUDA/cuDNN libraries inside the NVIDIA wheels. `enterShell` adds them to `LD_LIBRARY_PATH` and sets `TF_FORCE_GPU_ALLOW_GROWTH=true`. Run `gpu-check` (devenv script) to verify TF sees the GPU before blaming model code.
+- Python 3.13 is required (`.python-version` and `pyproject.toml`); `uv.lock` pins the dependencies.
+- From the repository root, run `uv sync` to create/update the project environment. Use `uv add <pkg>` to add a dependency and update `pyproject.toml` and `uv.lock` together.
+- TensorFlow is installed with the `and-cuda` extra. GPU use depends on a working NVIDIA driver/runtime on the host; if training is unexpectedly slow, first check whether TensorFlow detects the GPU and whether CUDA libraries are available.
 
 ## Running
 
@@ -28,6 +27,7 @@ uv run python main.py --retrain   # 25-epoch train, evaluate, export
 - `data/tfds` and `data/keras` cache datasets and downloaded images. `data/`, `*.tflite`, and `class_names.json` are gitignored; don't commit them.
 - Don't wipe `src/plantai/data/` or `training/model/`: they hold the downloaded datasets and the current exported model. Re-downloading/retraining is expensive.
 - Training is slow and GPU-heavy. Don't retrain just to verify a small change.
+- `--retrain` performs 25 epochs. When run without an interactive terminal, it exits after training and export instead of prompting for an inference URL.
 
 ## Model notes
 
@@ -38,5 +38,5 @@ uv run python main.py --retrain   # 25-epoch train, evaluate, export
 
 ## Verify
 
-- There is no test suite; `devenv test` only runs a trivial `enterTest`.
-- Minimum check for edits: `python -m py_compile src/plantai/main.py`.
+- There is no test suite.
+- Minimum check for edits: `uv run --project . python -m py_compile src/plantai/main.py` (or use the active project environment's Python).
