@@ -108,30 +108,26 @@ def load_data():
     mixed = tf.data.Dataset.sample_from_datasets(train_streams, weights, 123)
 
     # Put the dataset definitions into a function so it can be reused
-    def pipeline(ds):
-        return (
-            ds.map(preprocess, num_parallel_calls=AUTOTUNE)
-            # Shuffle randomly
-            .shuffle(2000, seed=123)
-            # In batches of 32 images
-            .batch(batch_size)
-            # Preload the next batch while this one is training
-            .prefetch(buffer_size=AUTOTUNE)
-        )
+    def pipeline(ds, shuffle=False):
+        # Resize images before batching them for training or evaluation.
+        ds = ds.map(preprocess, num_parallel_calls=AUTOTUNE)
+        # Shuffle training examples, while keeping validation order stable.
+        if shuffle:
+            ds = ds.shuffle(2000, seed=123)
+        return ds.batch(batch_size).prefetch(buffer_size=AUTOTUNE)
 
     # Sample 100 batches in the proportions defined above, so 4% (5/107) of the images are from tf_flowers, the rest from oxford.
-    train_ds = pipeline(mixed).take(100)
+    train_ds = pipeline(mixed, shuffle=True).take(100)
 
-    # Join every validation split into a single dataset
-    val_combined = val_sets[0]
-    for ds in val_sets[1:]:
-        val_combined = val_combined.concatenate(ds)
-
-    val_ds = pipeline(val_combined)
+    # Keep validation datasets separate so performance on each source is visible.
+    val_ds_by_name = {
+        name: pipeline(val_set)
+        for (name, _), val_set in zip(sources, val_sets)
+    }
 
     # Set the number of classes to the total between all datasets
     num_classes = len(class_names)
-    return train_ds, val_ds, num_classes, class_names
+    return train_ds, val_ds_by_name, num_classes, class_names
 
 
 def create_model(num_classes):
@@ -175,8 +171,8 @@ def create_model(num_classes):
             # keras.layers.Flatten(),
             # Take the average of the values for all 1280 of the features per image, there are multiple values because each feature shows up many times in the image
             keras.layers.GlobalAveragePooling2D(),
-            # Randomly remove 20% of the data (set it to 0) so the AI trains a different batch each time
-            keras.layers.Dropout(0.2),
+            # Randomly remove 50% of the data (set it to 0) so the AI trains a different batch each time
+            keras.layers.Dropout(0.5),
             # Apply wheights, these are initially random but change based on the loss function
             keras.layers.Dense(128, activation="relu"),
             # Ranks each option on how much chance the AI thinks it has to be the correct option, these guesses then get rated by the loss function
@@ -186,7 +182,7 @@ def create_model(num_classes):
     return model
 
 
-def train_model(num_classes, train_ds, val_ds, epochs):
+def train_model(num_classes, train_ds, val_ds_by_name, epochs):
     model = create_model(num_classes)
     model.compile(
         optimizer="adam",
@@ -195,10 +191,41 @@ def train_model(num_classes, train_ds, val_ds, epochs):
         metrics=["accuracy"],
     )
 
-    # Define a fitness function for what input to train with, what to train against, and how many times per run
-    # Store a log of the results per epoch in history
-    history = model.fit(train_ds, validation_data=val_ds, epochs=epochs)
-    print(model.evaluate(val_ds, verbose=2))
+
+    early_stopping = keras.callbacks.EarlyStopping(
+        monitor="val_loss",
+        patience=3,
+        restore_best_weights=True,
+        verbose=1,
+    )
+
+    # Early stopping needs one validation stream, so combine the datasets for epoch selection.
+    # We still evaluate and report each source separately after training.
+    val_ds_combined = None
+    for val_ds in val_ds_by_name.values():
+        val_ds_combined = (
+            val_ds if val_ds_combined is None else val_ds_combined.concatenate(val_ds)
+        )
+
+    # Store per-epoch training and combined-validation metrics in the History object.
+    history = model.fit(
+        train_ds,
+        validation_data=val_ds_combined,
+        epochs=epochs,
+        callbacks=[early_stopping],
+    )
+    best_index = min(
+        range(len(history.history["val_loss"])),key=history.history["val_loss"].__getitem__
+    )
+    print(
+        f"Best epoch: {best_index + 1}",
+        f"combined val_loss: {history.history['val_loss'][best_index]:.4f}"
+    )
+
+    # EarlyStopping restored the best epoch's weights; measure those weights on each source.
+    for name, val_ds in val_ds_by_name.items():
+        loss, accuracy = model.evaluate(val_ds, verbose=2)
+        print(f"{name}: loss={loss:.4f}, accuracy={accuracy:.2%}")
 
     return (model, history)
 
@@ -215,13 +242,14 @@ def statistics(model, history, epochs):
     val_acc = history.history["val_accuracy"]
     loss = history.history["loss"]
     val_loss = history.history["val_loss"]
-    epochs_range = range(epochs)
+    graph_range = range(len(acc))
+    print(acc)
 
     # Compare training accuracy with validation accuracy to see how well the model genralizes
     plt.figure(figsize=(8, 8))
     plt.subplot(1, 2, 1)
-    plt.plot(epochs_range, acc, label="Training Accuracy")
-    plt.plot(epochs_range, val_acc, label="Validation Accuracy")
+    plt.plot(graph_range, acc, label="Training Accuracy")
+    plt.plot(graph_range, val_acc, label="Validation Accuracy")
     plt.legend(loc="lower right")
     plt.title("Training and Validation Accuracy")
     plt.savefig("training/visualization/accuracy.png")
@@ -229,8 +257,8 @@ def statistics(model, history, epochs):
     # Same with loss
     plt.figure(figsize=(8, 8))
     plt.subplot(1, 2, 1)
-    plt.plot(epochs_range, loss, label="Training Loss")
-    plt.plot(epochs_range, val_loss, label="Validation Loss")
+    plt.plot(graph_range, loss, label="Training Loss")
+    plt.plot(graph_range, val_loss, label="Validation Loss")
     plt.legend(loc="upper right")
     plt.title("Training and Validation Loss")
     plt.savefig("training/visualization/loss.png")
@@ -308,12 +336,13 @@ def test_big(model, img_array, class_names):
 def main():
     if retrain:
         epochs = 25
-        train_ds, val_ds, num_classes, class_names = load_data()
+        train_ds, val_ds_by_name, num_classes, class_names = load_data()
+
 
         # Store class_names in a seperate file so they can be reused, and be present without retraining
         with open(CLASS_NAMES_PATH, "w") as f:
             json.dump(class_names, f)
-        model, history = train_model(num_classes, train_ds, val_ds, epochs)
+        model, history = train_model(num_classes, train_ds, val_ds_by_name, epochs)
         statistics(model, history, epochs)
         compressed_model_save(model)
     else:
