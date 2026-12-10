@@ -2,7 +2,7 @@
 
 ## What this is
 
-- PlantAI is the **AI model** that powers a gardening companion app. It is not the app itself. The app helps people manage a garden like an automatic gardening system, but still lets them do the hobby part (planting, watering, caring for plants); it just tells them what each plant needs so they don't have to rely on their own knowledge and risk killing it.
+- PlantAI (Name not finalized, need ideas) is the **AI model** that powers a gardening companion app. It is not the app itself. The app helps people manage a garden like an automatic gardening system, but still lets them do the hobby part (planting, watering, caring for plants); it just tells them what each plant needs so they don't have to rely on their own knowledge and risk killing it.
 - This repo trains and exports a plant image classifier. The app consumes two artifacts: `training/model/model.tflite` and `training/model/class_names.json`.
 - Keep work focused on training/evaluating/exporting the model, not app features, UI, or device integration.
 - Everything lives in `src/plantai/main.py`: data loading, model, training, TFLite export, inference.
