@@ -22,6 +22,3 @@ devenv.local.yaml
 
 # Datasets
 data/
-
-# Model
-*.tflite
