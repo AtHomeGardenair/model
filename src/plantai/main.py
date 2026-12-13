@@ -49,9 +49,10 @@ def load_tfds(name, splits):
 
 
 def load_data():
-    # Every dataset we train on: (tfds name, [train split, validation split]).
+    # Every tfds dataset is loaded with: (tfds name, [train split, validation split]).
     # Add new datasets here.
     # TODO: load other datasets
+    
     sources = [
         ("tf_flowers", ["train[:80%]", "train[80%:]"]),
         ("oxford_flowers102", ["train", "validation"]),
@@ -332,6 +333,10 @@ def test_big(model, img_array, class_names):
 
     print_output(score, class_names)
 
+def test_image(class_names):
+    picture_url = input("Please enter an image url: ")
+    converted_image = convert_image(picture_url)
+    test_small(converted_image, compressed_model_load(), class_names)
 
 def main():
     if retrain:
@@ -349,12 +354,9 @@ def main():
         # Read the class names from latest training during testing
         with open(CLASS_NAMES_PATH, "r") as f:
             class_names = json.load(f)
+        test_image(class_names)
 
-    picture_url = input("Please enter an image url: ")
 
-    converted_image = convert_image(picture_url)
-
-    test_small(converted_image, compressed_model_load(), class_names)
 
 
 if __name__ == "__main__":
