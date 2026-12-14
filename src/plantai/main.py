@@ -104,7 +104,8 @@ def load_data():
         weights.append(len(source_names))
 
     # Tf_flowers has 5 classes, oxford has 102, weigh them according to their proportion
-    weights = [w / sum(weights) for w in weights]
+    # weights = [w / sum(weights) for w in weights]
+    weights = [0.5 for w in weights]
 
     mixed = tf.data.Dataset.sample_from_datasets(train_streams, weights, 123)
 
