@@ -5,6 +5,7 @@ import json
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.io.matlab import streams
 import tensorflow as tf
 import tensorflow_datasets as tfds
 from scipy import io
@@ -91,22 +92,18 @@ def load_data():
 
     train_streams = []
     val_sets = []
-    weights = []
     for train, val, info in loaded:
         source_names = info.features["label"].names
         mapping = tf.constant(
             [name_to_id[canonicalize(n)] for n in source_names], dtype=tf.int64
         )
-        # Repeat each souce indefenitely and let it be a random sample, that way it doesnt train on the same pictures 80 times over
+
+        # Repeat each source indefinitely and sample from it randomly.
         train_streams.append(train.map(relabel(mapping)).repeat())
         val_sets.append(val.map(relabel(mapping)))
-        # Weigh each dataset by how many classes it has
-        weights.append(len(source_names))
 
-    # Tf_flowers has 5 classes, oxford has 102, weigh them according to their proportion
-    # weights = [w / sum(weights) for w in weights]
-    weights = [0.5 for w in weights]
-
+    # Sample the two datasets equally.
+    weights = [0.5] * len(train_streams)
     mixed = tf.data.Dataset.sample_from_datasets(train_streams, weights, 123)
 
     # Put the dataset definitions into a function so it can be reused
@@ -118,7 +115,7 @@ def load_data():
             ds = ds.shuffle(2000, seed=123)
         return ds.batch(batch_size).prefetch(buffer_size=AUTOTUNE)
 
-    # Sample 100 batches in the proportions defined above, so 4% (5/107) of the images are from tf_flowers, the rest from oxford.
+    # Sample 100 batches with the two datasets equally represented.
     train_ds = pipeline(mixed, shuffle=True).take(100)
 
     # Keep validation datasets separate so performance on each source is visible.
