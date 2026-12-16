@@ -2,7 +2,9 @@
 
 ## What this is
 
-- PlantAI (Name not finalized, need ideas) is the **AI model** that powers a gardening companion app. It is not the app itself. The app helps people manage a garden like an automatic gardening system, but still lets them do the hobby part (planting, watering, caring for plants); it just tells them what each plant needs so they don't have to rely on their own knowledge and risk killing it.
+- The full AtHomeGardenair project and organization are at [github.com/AtHomeGardenair](https://github.com/AtHomeGardenair/); the project overview is in the parent repository's [README](../README.md). That README currently lists this `model` repository as the AI model at the heart of the app.
+- AtHomeGardenair aims to let people keep the hands-on parts of gardening (such as watering, planting, potting, and picking fruit) while AI handles the research about what plants need. The intended experience is free and fully local/offline, with no servers, ads, subscriptions, accounts, or social features.
+- This repository is the **AI model**, not the companion app. It trains and exports a plant image classifier; the app can consume the artifacts described below. Keep work focused on training/evaluating/exporting the model, not app features, UI, or device integration.
 - This repo trains and exports a plant image classifier. The app consumes two artifacts: `training/model/model.tflite` and `training/model/class_names.json`.
 - Keep work focused on training/evaluating/exporting the model, not app features, UI, or device integration.
 - Everything lives in `src/plantai/main.py`: data loading, model, training, TFLite export, inference.
