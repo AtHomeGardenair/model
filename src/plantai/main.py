@@ -55,8 +55,7 @@ def load_data():
     # TODO: load other datasets
     
     sources = [
-        ("tf_flowers", ["train[:80%]", "train[80%:]"]),
-        ("oxford_flowers102", ["train", "validation"]),
+        ("plant_leaves", ["train[:80%]", "train[80%:]"]),
     ]
 
     # Fetch a database of RGB images of flowers with their correct names, formatted correctly
@@ -65,42 +64,23 @@ def load_data():
         (train, val), info = load_tfds(name, splits)
         loaded.append((train, val, info))
 
-    ALIASES = {
-        "common dandelion": "dandelion",
-        "sunflower": "sunflower",
-        "sunflowers": "sunflower",
-        "rose": "rose",
-        "roses": "rose",
-    }
+    source_class_names = loaded[0][2].features["label"].names
+    class_names = ["healthy" "unhealthy"]
 
-    def canonicalize(name):
-        return ALIASES.get(name.strip().lower(), name.strip().lower())
+    health_labels = tf.constant(
+            ["healthy" if name.endswith("healthy") else "unhealthy" for name in source_class_names]
+            )
 
-    # Build stable global class list + name->id map (first-seen order).
-    class_names = []
-    name_to_id = {}
-    for _, _, info in loaded:
-        for name in info.features["label"].names:
-            canon = canonicalize(name)
-            if canon not in name_to_id:
-                name_to_id[canon] = len(class_names)
-                class_names.append(canon)
 
-    # tf.gather splices tensors based on index, here it will help remap all images to their new global indexes following the combined class names
-    def relabel(mapping):
-        return lambda image, label: (image, tf.gather(mapping, label))
+    def preserve_label(image, label):
+        return image, tf.gather(health_labels,label)
 
     train_streams = []
     val_sets = []
-    for train, val, info in loaded:
-        source_names = info.features["label"].names
-        mapping = tf.constant(
-            [name_to_id[canonicalize(n)] for n in source_names], dtype=tf.int64
-        )
-
+    for train, val, _ in loaded:
         # Repeat each source indefinitely and sample from it randomly.
-        train_streams.append(train.map(relabel(mapping)).repeat())
-        val_sets.append(val.map(relabel(mapping)))
+        train_streams.append(train.map(preserve_label).repeat())
+        val_sets.append(val.map(preserve_label))
 
     # Sample the two datasets equally.
     weights = [0.5] * len(train_streams)
