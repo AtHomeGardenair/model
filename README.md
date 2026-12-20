@@ -81,3 +81,9 @@ See [LICENSE](LICENSE). Datasets, pre-trained weights, and model artifacts licen
 - Source: [Repository](https://github.com/tensorflow/models/tree/master/research/slim/nets/mobilenet)
 - License: [Apache 2.0](https://github.com/tensorflow/models/blob/master/LICENSE)
 - Usage: Pre-trained backbone for image recognition
+
+#### Iris (Iris 9 classifier)
+
+- Source: [Model repository](https://huggingface.co/brunopaiva15/iris)
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Usage: Locally run plant identification model for testing
