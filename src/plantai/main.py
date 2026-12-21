@@ -1,7 +1,7 @@
 import argparse
 import enum
-import hashlib
 import json
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,6 +21,12 @@ img_width = 180
 parser = argparse.ArgumentParser(description="Sets retraining")
 parser.add_argument(
     "--retrain", action="store_true", help="whether to retrain or only test"
+)
+parser.add_argument(
+    "image_path",
+    nargs="?",
+    type=Path,
+    help="local image file to classify (required for inference)",
 )
 args = parser.parse_args()
 retrain = args.retrain
@@ -65,10 +71,10 @@ def load_data():
         loaded.append((train, val, info))
 
     source_class_names = loaded[0][2].features["label"].names
-    class_names = ["healthy" "unhealthy"]
+    class_names = ["healthy", "unhealthy"]
 
     health_labels = tf.constant(
-            ["healthy" if name.endswith("healthy") else "unhealthy" for name in source_class_names]
+            [0 if name.endswith("healthy") else 1 for name in source_class_names]
             )
 
 
@@ -262,15 +268,11 @@ def compressed_model_load():
     return classify_lite
 
 
-def convert_image(picture_url):
-    # Convert 1 image into the standard dimensions and put it in an array with one element (the model expects a 3d vector)
-    # Reusing the filename makes keras reuse the cached file instead of the one passed in, so assign a new name each time by hashing it
-    fname = hashlib.sha256(picture_url.encode()).hexdigest() + ".jpg"
-    picture_path = keras.utils.get_file(
-        fname, origin=picture_url, cache_dir="./data/keras/"
-    )
+def convert_image(image_path):
+    if not image_path.is_file():
+        raise FileNotFoundError(f"Image file not found: {image_path}")
 
-    img = keras.utils.load_img(picture_path, target_size=(img_height, img_width))
+    img = keras.utils.load_img(image_path, target_size=(img_height, img_width))
 
     img_array = keras.utils.img_to_array(img)
     img_array = tf.expand_dims(img_array, 0)
@@ -311,9 +313,8 @@ def test_big(model, img_array, class_names):
 
     print_output(score, class_names)
 
-def test_image(class_names):
-    picture_url = input("Please enter an image url: ")
-    converted_image = convert_image(picture_url)
+def test_image(class_names, image_path):
+    converted_image = convert_image(image_path)
     test_small(converted_image, compressed_model_load(), class_names)
 
 def main():
@@ -329,10 +330,13 @@ def main():
         statistics(model, history, epochs)
         compressed_model_save(model)
     else:
+        if args.image_path is None:
+            parser.error("an image file path is required for inference")
+
         # Read the class names from latest training during testing
         with open(CLASS_NAMES_PATH, "r") as f:
             class_names = json.load(f)
-        test_image(class_names)
+        test_image(class_names, args.image_path)
 
 
 
