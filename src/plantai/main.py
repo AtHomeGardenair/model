@@ -2,6 +2,7 @@ import argparse
 import enum
 import json
 from pathlib import Path
+from random import seed, shuffle
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -14,22 +15,23 @@ from tensorflow import keras
 CLASS_NAMES_PATH = "training/model/class_names.json"
 
 # load 32 180x180 images simultaneously during training
-batch_size = 32
-img_height = 180
-img_width = 180
+batch_size: int = 32
+img_height: int = 180
+img_width: int = 180
 
 parser = argparse.ArgumentParser(description="Sets retraining")
 parser.add_argument(
     "--retrain", action="store_true", help="whether to retrain or only test"
 )
+
 parser.add_argument(
     "image_path",
     nargs="?",
     type=Path,
     help="local image file to classify (required for inference)",
 )
+
 args = parser.parse_args()
-retrain = args.retrain
 
 # Tensorflow's builtin algorithm to optimize the memory allocation
 AUTOTUNE = tf.data.AUTOTUNE
@@ -55,64 +57,55 @@ def load_tfds(name, splits):
     return datasets, info
 
 
+def load_local(directory: str):
+    # Read images from the class folders directly inside directory
+    # Keep height and width separate so rectangular inputs work too
+    options = dict(
+        directory=directory,
+        validation_split=0.2,
+        seed=123,
+        image_size=(img_height, img_width),
+        batch_size=None,
+        shuffle=True,
+    )
+    train = keras.utils.image_dataset_from_directory(
+        subset="training",
+        **options,
+    )
+    val = keras.utils.image_dataset_from_directory(
+        subset="validation",
+        **options,
+    )
+
+    class_names: list[str] = train.class_names
+    return train, val, class_names
+
+
 def load_data():
-    # Every tfds dataset is loaded with: (tfds name, [train split, validation split]).
-    # Add new datasets here.
-    # TODO: load other datasets
-    
-    sources = [
-        ("plant_leaves", ["train[:80%]", "train[80%:]"]),
-    ]
-
-    # Fetch a database of RGB images of flowers with their correct names, formatted correctly
-    loaded = []
-    for name, splits in sources:
-        (train, val), info = load_tfds(name, splits)
-        loaded.append((train, val, info))
-
-    source_class_names = loaded[0][2].features["label"].names
+    # Run from src/plantai so this path points to the extracted class folders
+    # Loading locally avoids the download request that Mendeley rejected
+    directory = "data/tfds/plant_village_local"
+    train, val, source_class_names = load_local(directory)
+    # Combine the original disease and species labels into two health classes
+    # Background_without_leaves also maps to unhealthy here, consider excluding it
+    # because a photo without a leaf cannot establish the health of a plant
     class_names = ["healthy", "unhealthy"]
-
     health_labels = tf.constant(
-            [0 if name.endswith("healthy") else 1 for name in source_class_names]
-            )
-
+        [0 if name.lower().endswith("healthy") else 1 for name in source_class_names]
+    )
 
     def preserve_label(image, label):
-        return image, tf.gather(health_labels,label)
+        return image, tf.gather(health_labels, label)
 
-    train_streams = []
-    val_sets = []
-    for train, val, _ in loaded:
-        # Repeat each source indefinitely and sample from it randomly.
-        train_streams.append(train.map(preserve_label).repeat())
-        val_sets.append(val.map(preserve_label))
+    train = train.map(preserve_label, num_parallel_calls=AUTOTUNE)
+    val = val.map(preserve_label, num_parallel_calls=AUTOTUNE)
+    train = train.shuffle(2000, seed=123)
+    train = train.batch(batch_size).prefetch(AUTOTUNE)
+    val = val.batch(batch_size).prefetch(AUTOTUNE)
 
-    # Sample the two datasets equally.
-    weights = [0.5] * len(train_streams)
-    mixed = tf.data.Dataset.sample_from_datasets(train_streams, weights, 123)
-
-    # Put the dataset definitions into a function so it can be reused
-    def pipeline(ds, shuffle=False):
-        # Resize images before batching them for training or evaluation.
-        ds = ds.map(preprocess, num_parallel_calls=AUTOTUNE)
-        # Shuffle training examples, while keeping validation order stable.
-        if shuffle:
-            ds = ds.shuffle(2000, seed=123)
-        return ds.batch(batch_size).prefetch(buffer_size=AUTOTUNE)
-
-    # Sample 100 batches with the two datasets equally represented.
-    train_ds = pipeline(mixed, shuffle=True).take(100)
-
-    # Keep validation datasets separate so performance on each source is visible.
-    val_ds_by_name = {
-        name: pipeline(val_set)
-        for (name, _), val_set in zip(sources, val_sets)
-    }
-
-    # Set the number of classes to the total between all datasets
-    num_classes = len(class_names)
-    return train_ds, val_ds_by_name, num_classes, class_names
+    val_ds_by_name = {"plant_village": val}
+    # Return the batched training dataset so model.fit() can use it
+    return train, val_ds_by_name, len(class_names), class_names
 
 
 def create_model(num_classes):
@@ -176,7 +169,6 @@ def train_model(num_classes, train_ds, val_ds_by_name, epochs):
         metrics=["accuracy"],
     )
 
-
     early_stopping = keras.callbacks.EarlyStopping(
         monitor="val_loss",
         patience=3,
@@ -200,11 +192,12 @@ def train_model(num_classes, train_ds, val_ds_by_name, epochs):
         callbacks=[early_stopping],
     )
     best_index = min(
-        range(len(history.history["val_loss"])),key=history.history["val_loss"].__getitem__
+        range(len(history.history["val_loss"])),
+        key=history.history["val_loss"].__getitem__,
     )
     print(
         f"Best epoch: {best_index + 1}",
-        f"combined val_loss: {history.history['val_loss'][best_index]:.4f}"
+        f"combined val_loss: {history.history['val_loss'][best_index]:.4f}",
     )
 
     # EarlyStopping restored the best epoch's weights; measure those weights on each source.
@@ -313,15 +306,16 @@ def test_big(model, img_array, class_names):
 
     print_output(score, class_names)
 
+
 def test_image(class_names, image_path):
     converted_image = convert_image(image_path)
     test_small(converted_image, compressed_model_load(), class_names)
 
+
 def main():
-    if retrain:
+    if args.retrain:
         epochs = 25
         train_ds, val_ds_by_name, num_classes, class_names = load_data()
-
 
         # Store class_names in a seperate file so they can be reused, and be present without retraining
         with open(CLASS_NAMES_PATH, "w") as f:
@@ -337,8 +331,6 @@ def main():
         with open(CLASS_NAMES_PATH, "r") as f:
             class_names = json.load(f)
         test_image(class_names, args.image_path)
-
-
 
 
 if __name__ == "__main__":

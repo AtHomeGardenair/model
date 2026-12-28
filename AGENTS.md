@@ -1,5 +1,14 @@
 # AGENTS.md
 
+## AI collaboration and code approval
+
+- Keep AI-generated code to a minimum. Use AI primarily for explanation and
+  clarification so I can write and understand the code myself.
+- Before adding any code, explain the proposed changes in depth, including
+  why they are needed, how they work, and their implications.
+- Obtain my explicit approval before adding code. A request for explanation
+  or investigation does not authorize implementation.
+
 ## What this is
 
 - The full AtHomeGardenair project and organization are at
