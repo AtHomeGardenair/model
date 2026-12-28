@@ -58,10 +58,18 @@ def load_tfds(name, splits):
 
 
 def load_local(directory: str):
+    class_folders = sorted(  # Sort all folder names in the path recursively
+        folder.name
+        for folder in Path(directory).iterdir()
+        if folder.is_dir()
+        and folder.name
+        != "Background_without_leaves"  # Exclude the folder called "Background_without_leaves"
+    )
     # Read images from the class folders directly inside directory
     # Keep height and width separate so rectangular inputs work too
     options = dict(
         directory=directory,
+        class_names=class_folders,  # Use the folder names defined above, excluding bg w/o leaves
         validation_split=0.2,
         seed=123,
         image_size=(img_height, img_width),
@@ -189,6 +197,7 @@ def train_model(num_classes, train_ds, val_ds_by_name, epochs):
         train_ds,
         validation_data=val_ds_combined,
         epochs=epochs,
+        shuffle=False,
         callbacks=[early_stopping],
     )
     best_index = min(
@@ -203,7 +212,7 @@ def train_model(num_classes, train_ds, val_ds_by_name, epochs):
     # EarlyStopping restored the best epoch's weights; measure those weights on each source.
     for name, val_ds in val_ds_by_name.items():
         loss, accuracy = model.evaluate(val_ds, verbose=2)
-        print(f"{name}: loss={loss:.4f}, accuracy={accuracy:.2%}")
+        print(f"{name}: loss={loss:.2%}, accuracy={accuracy:.2%}")
 
     return (model, history)
 
