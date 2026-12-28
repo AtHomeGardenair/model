@@ -1,93 +1,172 @@
-# AGENTS.md
+# AtHomeGardenair Model
 
 ## AI collaboration and code approval
 
 - Keep AI-generated code to a minimum. Use AI primarily for explanation and
   clarification so I can write and understand the code myself.
-- Before adding any code, explain the proposed changes in depth, including
-  why they are needed, how they work, and their implications.
+- Before adding any code, explain the proposed changes in depth, including why
+  they are needed, how they work, and their implications.
 - Obtain my explicit approval before adding code. A request for explanation
   or investigation does not authorize implementation.
+- Explain important technical decisions in plain language. Prefer small,
+  testable changes and preserve existing work.
 
-## What this is
+## Project scope
 
-- The full AtHomeGardenair project and organization are at
-  [github.com/AtHomeGardenair](https://github.com/AtHomeGardenair/); the project
-  overview is in the parent repository's [README](../README.md). That README
-  currently lists this `model` repository as the AI model at the heart of the
-  app.
-- AtHomeGardenair aims to let people keep the hands-on parts of gardening (such
-  as watering, planting, potting, and picking fruit) while AI handles the
-  research about what plants need. The intended experience is free and fully
-  local/offline, with no servers, ads, subscriptions, accounts, or social
-  features.
-- This repository is the **AI model**, not the companion app. It trains and
-  exports a plant image classifier; the app can consume the artifacts described
-  below. Keep work focused on training/evaluating/exporting the model, not app
-  features, UI, or device integration.
-- This repo trains and exports a plant image classifier. The app consumes two
-  artifacts: `training/model/model.tflite` and
-  `training/model/class_names.json`.
-- Keep work focused on training/evaluating/exporting the model, not app
-  features, UI, or device integration.
-- Everything lives in `src/plantai/main.py`: data loading, model, training,
-  TFLite export, inference.
+- The [AtHomeGardenair organization](https://github.com/AtHomeGardenair/) is
+  building a free, mostly open-source, privacy-first gardening companion for
+  hobby gardeners and people without botanical expertise.
+- The intended product helps people understand and care for individual plants.
+  It keeps hands-on gardening with the user and provides evidence-based
+  guidance about plant needs.
+- The core experience must work locally and offline, with no mandatory servers,
+  accounts, paid APIs, subscriptions, ads, or social features. Optional online
+  features are stretch goals and must remain opt-in.
+- This repository contains the **AI model**, not the companion app. Keep work
+  focused on model training, evaluation, and export. App UI, persistence, care
+  workflows, and device integration belong in the app project.
+- The former `HANDOFF.md` was consolidated into this file and deleted.
+  Use this file for project guidance and verify implementation details locally.
 
-## Setup: uv
+## Product direction
 
-- Python 3.13 is required (`.python-version` and `pyproject.toml`); `uv.lock`
-  pins the dependencies.
-- From the repository root, run `uv sync` to create/update the project
-  environment. Use `uv add <pkg>` to add a dependency and update
-  `pyproject.toml` and `uv.lock` together.
-- TensorFlow is installed with the `and-cuda` extra. GPU use depends on a
-  working NVIDIA driver/runtime on the host; if training is unexpectedly slow,
-  first check whether TensorFlow detects the GPU and whether CUDA libraries are
-  available.
+Identification is an entry point. The intended value is a reliable care
+feedback loop for each plant.
 
-## Running
+1. Observe a plant and assess the available evidence.
+2. Recommend a concrete care action and explain the reason.
+3. Record what the user did, including optional photo evidence.
+4. Follow up on the plant's condition and record the outcome.
+5. Use the accumulated history to inform future recommendations.
 
-All paths in the code (`data/`, `training/`) are relative to `src/plantai/`, so
-run from there:
+- Save individual plants with timestamped photographs, observations,
+  assessments, environmental conditions, care history, and reported outcomes.
+- Prioritize whole-plant monitoring. Individual-leaf tracking is a later goal
+  and should not block the first useful product.
+- Distinguish direct observations, model predictions, inferences, user reports,
+  recommendations, and outcomes. Explain uncertainty and alternative causes.
+- A completed task does not prove biological recovery. Track completion
+  separately from improved, unchanged, worsened, or inconclusive outcomes.
+- Use contextual checks such as soil moisture instead of treating fixed
+  watering intervals as biological facts. Request more evidence before
+  recommending aggressive interventions.
+- OpenPlants advertises identification, symptom diagnosis, light assessment,
+  collections, timelines, and reminders. In the user's hands-on testing, AI
+  was used for identification; the diagnosis flow asks users to select observed
+  symptoms and provide environmental and care details. Do not equate this with
+  AI visual symptom recognition. Outcome-driven care remains a potential
+  differentiator that needs validation. Recheck competitors before public claims.
+
+## Care architecture and boundaries
+
+These are product requirements and proposals for the companion app, not
+implemented features of this model repository.
+
+- Do not use an LLM to decide care actions. Use structured horticultural
+  knowledge, deterministic rules, plant information, observations, and
+  history. Authored explanatory templates are acceptable.
+- Keep visual assessment separate from the knowledge base, longitudinal
+  analysis, recommendation engine, task manager, and feedback processor.
+  Start with ordinary application logic where sufficient.
+- Support reactive and preventative tasks with priorities that avoid
+  overwhelming users. Keep task status separate from follow-up outcomes.
+- Retain the triggering observations, model assessment, rule or knowledge
+  version, reason, uncertainty, and follow-up window where practical.
+- Preserve historical predictions with image reference, plant and observation
+  identity, timestamp, model version, results, and confidence. Store
+  reanalysis as a new assessment.
+- The app targets Android and iOS. Flutter/Dart has been discussed, but the
+  framework is not confirmed. TFLite/LiteRT is a deployment direction to
+  evaluate on both platforms.
+
+## Model architecture and development direction
+
+- Prefer a shared visual backbone with multiple task-specific heads to reduce
+  duplicated parameters and storage. Validate that preference experimentally;
+  separate models remain an option if evidence supports them.
+- Candidate tasks include species identification, disease or symptom
+  recognition, visible condition and damage assessment, and growth indicators.
+  Add heads only when sufficient suitable labels and evaluation are available.
+- For partially labelled datasets, consider per-task losses, missing-label
+  masking, per-task metrics, class and dataset imbalance, loss weighting, and
+  gradient conflicts.
+- Establish per-source validation before experimenting with adaptive dataset
+  sampling. Any adjustments should be bounded, logged, and evaluated against
+  a separate held-out test set. Adaptive weighting is a proposal.
+- Evaluate generalization, leakage, label quality, domain mismatch, confidence
+  calibration, and robustness to lighting, backgrounds, and cameras.
+- Measure mobile model size, memory, latency, battery use, operator
+  compatibility, and accuracy after quantization. Do not optimize solely for
+  the development laptop.
+- Start temporal analysis with stored observations, image comparisons, and
+  deterministic rules. Consider temporal models only with supporting data.
+
+## Current implementation
+
+Verify the code before relying on these notes.
+
+- Data loading, model creation, training, evaluation, export, and inference
+  live in `src/plantai/main.py`.
+- The current loader reads local PlantVillage class folders and maps labels
+  into **healthy** and **unhealthy**. It does not currently train a species
+  classifier or specific disease classifier.
+- The model uses a frozen ImageNet MobileNetV2 backbone, 180x180 RGB inputs,
+  batch size 32, augmentation, pooling, dropout, and a dense classifier.
+- Training uses a validation split and early stopping. Previous flower
+  datasets and dataset-weighting discussions describe earlier work.
+- The app-facing artifacts are `training/model/model.tflite` and
+  `training/model/class_names.json`, relative to `src/plantai/`. Class
+  names must match the exported output order.
+- Inference uses the TFLite signature runner with a local image path.
+- Persistent profiles, care rules, outcome tracking, and longitudinal
+  monitoring are product plans. Do not report them as implemented here.
+
+## Setup and running
+
+- Python 3.13 is required by `.python-version` and `pyproject.toml`.
+  `uv.lock` pins dependencies. Run `uv sync` from the repository root.
+  Use `uv add <pkg>` to update the project and lockfile together.
+- TensorFlow uses the `and-cuda` extra. Inspect the existing NixOS,
+  `devenv.nix`, driver, and CUDA setup before changing it. Verify the actual
+  GPU and VRAM instead of assuming a specific model.
+- Vast.ai is an optional remote training resource under consideration. Keep
+  production inference local and account for storage, transfer, persistence,
+  and hourly costs if evaluating rented GPUs.
+
+Run from `src/plantai/` because paths are relative to that directory.
 
 ```sh
 cd src/plantai
-uv run python main.py             # inference: prompts for an image URL
-uv run python main.py --retrain   # 25-epoch train, evaluate, export
+uv run python main.py /path/to/image.jpg
+uv run python main.py --retrain
 ```
 
-- `--retrain` writes `training/model/model.tflite`,
-  `training/model/class_names.json`, and accuracy/loss plots to
+- `--retrain` runs up to 25 epochs with early stopping, evaluates, exports
+  the model and class names, and writes accuracy/loss plots to
   `training/visualization/`.
-- `data/tfds` and `data/keras` cache datasets and downloaded images. `data/`,
-  `*.tflite`, and `class_names.json` are gitignored; don't commit them.
-- Don't wipe `src/plantai/data/` or `training/model/`: they hold the downloaded
-  datasets and the current exported model. Re-downloading/retraining is
-  expensive.
-- Training is slow and GPU-heavy. Don't retrain just to verify a small change.
-- `--retrain` performs 25 epochs. When run without an interactive terminal, it
-  exits after training and export instead of prompting for an inference URL.
+- Training is slow and GPU-heavy. Do not retrain just to verify a small change.
+- Do not wipe `src/plantai/data/` or `training/model/`. Cached datasets and
+  exported models are expensive to recreate. Do not commit ignored data,
+  `*.tflite`, or `class_names.json`.
 
-## Model notes
+## Licensing and data provenance
 
-- Keras + frozen MobileNetV2 backbone, 180x180 RGB input, batch 32, data
-  augmentation, dense classifier head.
-- Datasets are listed in `sources` inside `load_data()`. Add one with
-  `("tfds_name", ["train split", "validation split"])`.
-- Class names from all datasets are merged into one global list (aliases handled
-  in `ALIASES`/`canonicalize()`), and datasets are sampled with weights
-  proportional to their class counts.
-- Inference goes through the TFLite signature runner; `class_names.json` must
-  match the exported model's class order.
+- Track dataset sources, licenses, label schemas, distribution, known biases,
+  and permitted use. Public availability does not establish redistribution
+  rights.
+- Check dataset, pretrained weight, and model artifact licenses separately
+  from the code license. Do not make licensing decisions or add license files
+  without approval.
 
-## Verify
+## Verification and working safely
 
-- There is no test suite.
-- Minimum check for edits:
-  `uv run --project . python -m py_compile src/plantai/main.py` (or use the
-  active project environment's Python).
-
-## Extra Info
-
-- Read HANDOFF.md for details of the full project, keep in mind that this repo
-  is only the ai model(s) behind it
+- There is no test suite. For Python edits, the minimum check is
+  `uv run --project . python -m py_compile src/plantai/main.py` from the
+  repository root, or the active project environment's Python.
+- Inspect the working tree before changing files. Preserve uncommitted and
+  untracked user work.
+- Distinguish current code, historical findings, proposals, and verified
+  runtime behavior. Do not assume older review findings still apply.
+- Before adding model complexity, establish a reproducible baseline and
+  evaluate held-out performance, dataset provenance, export correctness,
+  and artifact consistency.

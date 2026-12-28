@@ -1,15 +1,11 @@
 import argparse
-import enum
 import json
 from pathlib import Path
-from random import seed, shuffle
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.io.matlab import streams
 import tensorflow as tf
 import tensorflow_datasets as tfds
-from scipy import io
 from tensorflow import keras
 
 CLASS_NAMES_PATH = "training/model/class_names.json"
@@ -94,9 +90,8 @@ def load_data():
     # Loading locally avoids the download request that Mendeley rejected
     directory = "data/tfds/plant_village_local"
     train, val, source_class_names = load_local(directory)
+
     # Combine the original disease and species labels into two health classes
-    # Background_without_leaves also maps to unhealthy here, consider excluding it
-    # because a photo without a leaf cannot establish the health of a plant
     class_names = ["healthy", "unhealthy"]
     health_labels = tf.constant(
         [0 if name.lower().endswith("healthy") else 1 for name in source_class_names]

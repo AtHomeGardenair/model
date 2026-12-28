@@ -55,7 +55,7 @@
 
   tasks = {
     "model:train" = {
-      exec = ''cd src/plantai uv run main.pyt --retrain'';
+      exec = ''cd src/plantai; uv run main.py --retrain'';
     };
   };
 
