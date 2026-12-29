@@ -84,8 +84,24 @@ implemented features of this model repository.
 - Prefer a shared visual backbone with multiple task-specific heads to reduce
   duplicated parameters and storage. Validate that preference experimentally;
   separate models remain an option if evidence supports them.
-- Candidate tasks include species identification, disease or symptom
-  recognition, visible condition and damage assessment, and growth indicators.
+- Keep species identification separate from the shared assessment backbone.
+  `src/plantai/test.py` is a standalone Iris identification experiment,
+  intended for later integration. It supports Iris 10 fusion when all required
+  files are available and explicitly falls back to Iris 9 otherwise. Verify
+  available artifacts before describing which version runs.
+- The assessment model should expose a separate output per head from one
+  shared image backbone. The initial experiment is a leaf health head
+  (healthy/unhealthy) and a pot status head (potted/unpotted). Both are
+  preliminary and expected to change substantially.
+- Future assessment heads may cover disease or symptoms, visible damage,
+  soil type, container characteristics, and growth indicators such as height.
+  Classification and regression heads can use different losses and metrics.
+  Height estimation needs suitable measurements and scale information.
+- Keep head outputs independently named and preserve their label mappings
+  through export and inference. Evaluate each head separately. Mask missing
+  labels per task when training on partially annotated images. Isolated
+  PlantVillage leaves generally cannot establish pot status, so use suitably
+  annotated whole-plant images for that experiment.
   Add heads only when sufficient suitable labels and evaluation are available.
 - For partially labelled datasets, consider per-task losses, missing-label
   masking, per-task metrics, class and dataset imbalance, loss weighting, and
@@ -110,6 +126,9 @@ Verify the code before relying on these notes.
 - The current loader reads local PlantVillage class folders and maps labels
   into **healthy** and **unhealthy**. It does not currently train a species
   classifier or specific disease classifier.
+- The main pipeline currently has one classification output. Multiple
+  assessment heads and integration of the standalone Iris experiment are
+  planned, and are not implemented in the main pipeline.
 - The model uses a frozen ImageNet MobileNetV2 backbone, 180x180 RGB inputs,
   batch size 32, augmentation, pooling, dropout, and a dense classifier.
 - Training uses a validation split and early stopping. Previous flower

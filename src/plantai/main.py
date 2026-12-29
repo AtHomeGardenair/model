@@ -7,6 +7,8 @@ import numpy as np
 import tensorflow as tf
 import tensorflow_datasets as tfds
 from tensorflow import keras
+from tensorflow.keras import layers
+from tensorflow.keras import optimizers
 
 CLASS_NAMES_PATH = "training/model/class_names.json"
 
@@ -89,21 +91,9 @@ def load_data():
     # Run from src/plantai so this path points to the extracted class folders
     # Loading locally avoids the download request that Mendeley rejected
     directory = "data/tfds/plant_village_local"
-    train, val, source_class_names = load_local(directory)
+    train, val, class_names = load_local(directory)
 
-    # Combine the original disease and species labels into two health classes
-    class_names = ["healthy", "unhealthy"]
-    health_labels = tf.constant(
-        [0 if name.lower().endswith("healthy") else 1 for name in source_class_names]
-    )
-
-    def preserve_label(image, label):
-        return image, tf.gather(health_labels, label)
-
-    train = train.map(preserve_label, num_parallel_calls=AUTOTUNE)
-    val = val.map(preserve_label, num_parallel_calls=AUTOTUNE)
-    train = train.shuffle(2000, seed=123)
-    train = train.batch(batch_size).prefetch(AUTOTUNE)
+    train = train.shuffle(2000, seed=123).batch(batch_size).prefetch(AUTOTUNE)
     val = val.batch(batch_size).prefetch(AUTOTUNE)
 
     val_ds_by_name = {"plant_village": val}
@@ -121,7 +111,6 @@ def create_model(num_classes):
 
     # MobileNetV2 is already trained to tell shapes and borders apart from each other so we dont need to adjust the weights
     backbone.trainable = False
-
     model = keras.models.Sequential(
         [
             # Standardize the input
