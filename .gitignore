@@ -47,3 +47,6 @@ devenv.local.yaml
 
 # codex
 .codex-attachments
+
+# tests
+test
