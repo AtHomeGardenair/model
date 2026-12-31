@@ -6,9 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import tensorflow as tf
 import tensorflow_datasets as tfds
-from tensorflow import keras
-from tensorflow.keras import layers
-from tensorflow.keras import optimizers
+import keras
 
 CLASS_NAMES_PATH = "training/model/class_names.json"
 
@@ -125,7 +123,14 @@ def create_model(num_classes):
             keras.layers.RandomRotation(0.1),
             # Randomly rotate each image
             keras.layers.RandomZoom(0.1),
-            # All changes above are possible transformations for an actual image, camera flip, different angle, wierd zoom
+            # keras.layers.RandomCrop(height=160, width=160),
+            # keras.layers.Resizing(img_height, img_width),
+            keras.layers.RandomColorJitter(
+                brightness_factor=0.1,
+                contrast_factor=0.1,
+                saturation_factor=(0.45, 0.55),
+                value_range=(0, 255),
+            ),
             #  rescale all 3 rgb values to a float between -1 and 1, as expected by MobileNetV2
             keras.layers.Rescaling(1.0 / 127.5, offset=-1),
             # Call MobileNet
@@ -163,7 +168,7 @@ def train_model(num_classes, train_ds, val_ds_by_name, epochs):
 
     early_stopping = keras.callbacks.EarlyStopping(
         monitor="val_loss",
-        patience=3,
+        patience=5,
         restore_best_weights=True,
         verbose=1,
     )

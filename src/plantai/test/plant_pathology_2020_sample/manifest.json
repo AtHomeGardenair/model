@@ -1,0 +1,174 @@
+{
+  "dataset": "InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification",
+  "selection": "seed 123, 8 per class from first 100 rows",
+  "samples": [
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0004.jpg",
+      "label": "healthy",
+      "row_idx": 4,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/4/image/image.jpg?Expires=1798636947&Signature=pc417x2JmEH~UEOajsvaH7EqC6k426k3HaEGGTaiaF7uY70wDEr6du6a1OeUSKMj6W7NGIEYNaGKnPZkMmgZz5BERlU6kVOqMcVSVxzjRRcYoWNXNwxcmgKO9rXFfCIGSzeGHX331wJoFupHNQ5jAyFOBD2UFyIsCRTU1P4S~riBJ3EM6wjNPtPFx~pf5~cMZcmXmGqz7~iV8HX4~Ta2pzXclJbLRFpxJW4M71MBffwuJf4Hi8V3WJGvzbT14Qiqcgh70b2MzEEN1xqqafzw2TtaGrLKKSseinmehTrROI~uq5T0wwR1i1X3RgYJpsZU~f0Q7CkIAKmR6s0cOVlM1Q__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 184802
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0043.jpg",
+      "label": "healthy",
+      "row_idx": 43,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/43/image/image.jpg?Expires=1798636947&Signature=mU6ZD1lVY7nl3HoaueSK5kTh1CvywKWzrl6zmdaafAjwzvuldgj9yJeiHF0SH3yuBSrX17uKUExfmfmF9ebne8ZSE8du9oFkWO8RF2MWPdpaOcdjjG3KtajvKDWCgfqElSLdNt7dZVjVhhJBTlbdxMPCm7Z0IlhDBjqy9VOPzi~tOAVACXXDQ0fAJSaVVvzgS7amEKAPqocpXs8KybL13YXFoPyrXYSuz8l5PP96Z2Ez9pMwyN4sVMKztLjkgpOx-VG4oGDBa44~KXfafcuT~vvr5DQAwm3NTAi~6SQtlkF8kaWPzdPQNz8A2q3eropIJEkpmukb-Y2N2c-qIRu~BA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 212572
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0005.jpg",
+      "label": "healthy",
+      "row_idx": 5,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/5/image/image.jpg?Expires=1798636947&Signature=aGFmRU2XOEXCGJCr4qEMCSW1E0wyjLJzOTHNfNQdxDUO6iWP~G60hJlt6TvwdBcU-fa9w9xbZBnO2QnPjRIO5RRcA4QGXnKuP4uAbT0ww-GQvM13B3hdr81hOqqUhEd~vZ2dCPoCRhPZqmvuCWMMTxTRkwGuUjo0PR90aeGHgblmS~VOw4mcSeqFeKbyDq5Zr-1hX9jPvdO1HNc~8pGeV5YJ4CQseyAG81rx5qBRuOUXGmhts9Fz8Hv9fZrdH84gWjlFSQq-HEEMylKiucsjxpzeCYas~1X4DChwGfwvsNsT-R7In0hfH01R87SCDxFXr1z4vSXlXqCRKQe68VF3Iw__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 287446
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0063.jpg",
+      "label": "healthy",
+      "row_idx": 63,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/63/image/image.jpg?Expires=1798636948&Signature=jaEpPik5LEL3AxCtMP8W8Vrqfmz-EF6V9fv6NKtmf0Vqao0ClV0EQm4zuW7OWSRMmpgTF-~1p7gd~fRRzcKJX5A3DylItc6ogyaLFHawi20uSrxMhYeXTprMMYoVMNvw1YX-Cd74KQ0AfnK8WJKsBj7q9RFL4eHjGsdX87LHsDvLFTh9CpY-THiiN5eiWEg7fr1rwvXlh7NsqLpCmUIG~yJwm38Idjod5d8JX6l2lXCQ9psApe7o5dbkvCXI6Znh4mJxs~Lks~Hooawj5TwEHevnxcJRrSn5y7qcnUf40Pc2tBfklWZlJk7EoTYUK~3uh7cpJj3-aL71oCUC3Izh7w__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 220669
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0094.jpg",
+      "label": "healthy",
+      "row_idx": 94,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/94/image/image.jpg?Expires=1798636948&Signature=mhpKU7thJ3F6fXknmhcpSEHGorUR1koy2FrBX-ddTz7VXr9nG-mUuvAGw-WTIQYsrHsbCUh1-ThjVu7MEon7V385pt8ddx36uwpnHWUGzjjuOSGbC6MHGFtA609kqmAxYinkgVz6HKPAUckqh6sf5xpf9E2Q0YVP0sHTnln2l-EQX0z7dicbRNA~9Eq6HG8FH5VLpkEHuHKLk5RzK2JWYqdfY5OEdjSiDe04eQySBr~aZsrV7pcjL3J6XmPy0WHzJD4KzQfT050VitlfqKnhzydskXQFbREHd8Iqkm3d~K4Uk6Qyqqqj-UU3aMg6M57x2Z806YTBSwDQ1yYCiCZahA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 173564
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0009.jpg",
+      "label": "healthy",
+      "row_idx": 9,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/9/image/image.jpg?Expires=1798636947&Signature=jEJbqU2mxw0n-ybj8BuIUG9jSvR3QKM4M7NmUX3ia81B7BET8l3ooVG4DF9dSb3uZR-2WcVXJaiUss8nFGsGpM7VAaJxQaPkVIoBL7-It6W7lblEdpXoFMpIuIbaFcvvzmXWRokm2udMmBWn~GuRTuPN3yBJugV1N1-MmY0OARItHFIWv3h-h4DYtmWOBGZDtz11RM6eMs5fsAOY47R9-TbhDl2Q~fHzCGs8yDlpvpWOOFNnftTzX5kZXzK3IZcZfUhgVEdENFdootjaoOxEbiZw5QNvskZUPi1nwdlMJDOVhct68tAJ1RiEZ2voNmA4eyi1gRkh~mkkFhQpas~6xQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 140377
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0099.jpg",
+      "label": "healthy",
+      "row_idx": 99,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/99/image/image.jpg?Expires=1798636948&Signature=vonDvXqIw86vfZiR0EjYMFsYe~yHgJV8A7hTmzWFBwAaUCNs464peFP-fITCPyTbLyW05dGZ~2H7We87jUs24gyJlfBo7lRTF1INityjUSZg105w8ORg1knwNCWPpw4~R7Hj1ctdGQVN2mkMuH6t--elOHAlzP9f3FjEtmULnL9WzQh0EXLT3QnPehizai4bmMgRfCpy81LqJi~UgF-CpkmZnFHzXH32jFZeoi3oiPBChy-bJRB10wTyWc~0bvpt1SgrcBpWj2CLApDWAHIQRUK1lZz20uy~UrmquyCif~bY536RoRmdbWyEtrkl0Ta0tfOeNHLKTcd219fBgquu0w__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 244961
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/healthy/0055.jpg",
+      "label": "healthy",
+      "row_idx": 55,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/55/image/image.jpg?Expires=1798636948&Signature=mPnqnvPL2~Xza~tMdRX9DAEHK4r~QmAAqqv3JyrHeG14rUD26aFKTja2ev3-azsdn7yQW6TD~zj-wX9b2~cUOjnXgaksRxibOeHboIJoqsPDvhzjjt8x6HK6zVXrXr400G0yQJVlqN2BajofmElwch4p2VYngcj3qkREn9AOEiOHU7liwnoSWyjs0M3mFTOHBkRWpIBSz2DwXBwN8zSuZF4~jQHYLJI-sEB7zMJSYA~gJ2c629CmWNfyhv8hkLSo3vecR4pvgxck3a7V0uDai8gzXyMDYtM5wKN671ZxQlBEXlrr2A3us5leGfFiFj2b3CcmMwX9qdu7l-ulNzBlrg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 203075
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0069.jpg",
+      "label": "rust",
+      "row_idx": 69,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/69/image/image.jpg?Expires=1798636948&Signature=iatsWxM0ueR8~FFF98DfmYJWm-tiHmRIV3sDkCWl2-qqeEI6YUJem3EyPjFMqlyIjgFM9Ej3d~tUuu20jeFLG6pKoM8jOLHH96Ehq4089kDdUk61AJuPVuP~6gYWfskTxa2B6hmPJKkSCEYIAsv9Z33oTVN5XGkmtcd93EB5a5L2CVNroplxIrq5E0dLFfuDUw-qJi1hN9KABMcsL9t4npSXuq4Oxn~GOcYoYtPAAqXMo2i33RjV1jxuW89BmguhfKQn1GKx~8IANFbHZh8V30jMezmmufKDfw1e~TjdapdVuMYu4tH71lWyvvGx7FoLO8zMJZ8UdHpGT4rJoFR1Bg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 191260
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0098.jpg",
+      "label": "rust",
+      "row_idx": 98,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/98/image/image.jpg?Expires=1798636948&Signature=E38cXcqrydj56r~SGP536mKQidJD4iHc-zgTc10eFy6winpgeaLiv-ZGKj~2gXMJehgx53raKkVXjmyaCDINyzXIPnyZW1Frq7QMnLHMBbkrAjISs98OHBJ1k5zlOzcoTf8fK1kgUP7VZfmYQBGEa2CRKZGP4guwqLekxz5QluaobVnzV7JXKnUrgTRxPMcGJNKoRWlZV0fQJHglGXfIXr7xsqmN~ClYAsoIWebiqRc~zNfCizaOogo-V88APoN1c9~QY5HJvjC7Tqw50MbsIjs3JgVwv9PVFz~w5pfGRtdMiOr7ZfcNWOHLAEkWNs6YiGPUOfpN6NS-m~zKHKUIUQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 245664
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0089.jpg",
+      "label": "rust",
+      "row_idx": 89,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/89/image/image.jpg?Expires=1798636948&Signature=vOio5-bxXlSxrLZSL5qZc6swubJGOeHgu8OxBP8kbq5SdfyGGP7gvtNX9FRVjqKkodxMdrZzjTlLigJ9mElc81IdXSlgrUlVlHz7j0xDZiAmH~oK6GCkuVOS1m3gTHyDVbFRUs5pw5e-mFyjVux4~SMuZhzNXksmnm88ZsR3OOixtGJSwx9AYLB8ImxA0qC-iKAfbgVSV-lUKj5FnUn3AMj0NfPxGS5ccvhA2UoiEg4OZVeWU6AHOmZIVqs47IHsewYHAem0u-dqp4txAl2WcD-nCYIMgZi-YCXihDBaMFNLDGZm7M9TZQECSCgW4Q7NaFxi~5zC~O-nmtODA0YVIQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 218254
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0010.jpg",
+      "label": "rust",
+      "row_idx": 10,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/10/image/image.jpg?Expires=1798636947&Signature=gNgF-X3sE3lzIuVLukW1gtxc1Plri1Q9vmn7TXxgS2r1POLK659x77-VPSagIqtTkMxhxPzddYyrM2iHuQyvUDQ~AS3Zixo-oOn0hOa6WODC1lJNmstbgX6jHKwEwTAnDH1sWDGw6F3CJBwEm6GnufDmv88F-DxWqaA7wWHXj6Hla99~JQYtDLidVx-KcGYpy8TfUprOgG~xYm7VvzX8EiChKIPXf6XW7Z8ApcXhRQQrnJKdoCrOaPNUk8B2LPDnlQwfTlFGcmaCSXERxvOSvhu0uDi8h470lelmmSdXtlZ2q7bAN4mljm3juKCO-X646HhHEl~nZGbFcC2vEQJ9gQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 198783
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0023.jpg",
+      "label": "rust",
+      "row_idx": 23,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/23/image/image.jpg?Expires=1798636947&Signature=jPMf-9EkhIICwqOv~ScEhcl7f6UpHwQknhryViVAVxV7NJXr8eQsPBTUhSEwdNobj~HY5m4krBVAtFLOL11MAlqHweK7V4QaDMYjOEgyvH6-1m8uGaANoxLZvc7R3jDSw-Blxqglc57Jjd-ks3qrnfXwXEGlcDEkJQUUWSKLLLQJC9S2aXYdPMTbcQWBbuBdDGPK5XVJCEl7kQDJc7YhBcrXP2b55OEjoljJ0Mg3u9IkaYm-KBDBzOcv6qzDBN81ucMmxTRnI-gNGoE2bdJbKL3d9nx85BJhn~Q97PYAdZTfFoB6B30ZdT8GAkc0krTnjabbdHSejZp6vgwD1z2fLg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 244556
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0021.jpg",
+      "label": "rust",
+      "row_idx": 21,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/21/image/image.jpg?Expires=1798636947&Signature=sCRFV0QZX1TKJxdhvv4m~fr3ejpoF1gpVjx324PLnrXEtAvfEy4-NG-u59tuCkxUNx~CRNeP9j5pEgzQOQH-~xNmFaDdyJ1GHY34AzNK1pzSL8VOPnjj9KHFBz40X6ZMJzS4bCXacpkK1u4S5Q-Rq-K73ar5da9ItbuIMkNP17sFDZlMdLPHIEQoGR-XPWxCweVgHI8Elky1eZKLbfi6jRwk3GXKuwLQKgrfVtDbj0qxYIB-Wtv9WA7KsXeztuHwc6NyYCsneQYpiIdWvoGuZlye~Nt31LTiL~rcfS5WMGumwseqjRxzU4Mpxz3uW-TGouYPUZDM~vA3c~Eo-1sVVA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 238972
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0037.jpg",
+      "label": "rust",
+      "row_idx": 37,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/37/image/image.jpg?Expires=1798636947&Signature=rLnNQ-cHLWKneqGuwp2VURxkYWt5njkTYlFkrUeVCrvNeIrTV3m820VLWW7Y0DSGWRQWOoU~mrtQngbXtT3TuC9i1RSDLEEskxohf4c81D4Gv3hT5CfHG75n7Ymb7uyug-et5nZY6pjs9l51EreT04U~D7-vN7IfAHIc~xTdSTbpBo3GUcDB3GacVup3bw6~-hMsQAmRnBJaVbsM-RrgxSBXcc8mEFHpDzp0a~A3nJddJzdV6Shqh0Klysf9jqmMW-KPiEFTS8nSldSorpmQLEbBzpC3tyen2wlQj6bMTxORTRmExjUomz9H0FU9iNQ5mdJi7qDVWPW0t9Jg9qqFIA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 191099
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/rust/0058.jpg",
+      "label": "rust",
+      "row_idx": 58,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/58/image/image.jpg?Expires=1798636948&Signature=AYkXXdB8d2pViQZ7K4EX5lWYSZvvU6tr-Y6wIMUi2HDQwAMO9SlStc~CCEu1DAQiud1lMkuIyytWiq-187F5xil6bAH4-Y8g-dn3GEXVFJuQDoK8t7WBWmbZht8ShhnJUtAK1gQgZmm-Za4CZ~FZX74lVh3YX9omUTy75iTtjplNqFsH53q1L7DfocLg8XQQcgccLgA3GeSb20JtbrhLilnJNKF3zHuUMyp1VmIT~Kwnw90swTpt9ZxYMq~Wp0SWk~SENK0TsxznN5xSLIdR-L7eo1ZJwrgcO8dVHMQKPqHHPtOtLD0v6KFCl414eiDPQ66RseNJB-KhD9iDEYrkdw__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 302168
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0051.jpg",
+      "label": "scab",
+      "row_idx": 51,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/51/image/image.jpg?Expires=1798636947&Signature=ZdOfpuZ7Z8kCRflrtBYZASJHayf8PA8ufTc8-qLI48Q8LmRDPmpRDb8WIBfJHjvb-gNYrcUrtjgtHBZMNm3rH4ewuYw0rLZb3Weu7u1pjhVXMN9IAfqwBzyWq2YvG19Yk0XWucP9VQwEygocVql9hIBE9iHEex5PMytycnSWAJPr89DZHbSptzrAGvBpg8h2xPaIW1HIFaSqRxej0IDY98euJxswn3PgoEVb6IhfRgDukBRbIyq9I0a8VggA9NOiUmHs7Y7ws6RgaexDp7PtC6wRQbu1ZRrp6OsqXbXIWzq29FKNHyo1g4uQIohVAewD7QJ0zT4-rkYOd13sP7h0Vg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 198044
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0040.jpg",
+      "label": "scab",
+      "row_idx": 40,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/40/image/image.jpg?Expires=1798636947&Signature=C1gQb8Sa9UFOkyVZuI5zikOfgcGeP0Di2135i1OBv~99hPDnun7WWbkB2yuRb9OEaJ9T1yAWAj6bn41tR2Gq16Bk8aM2t46TQBxC~YNbsjfOhfs49rAwJwCI4wVzn0g14LJIo9e4oNcAYlfa0TPzFiHAfpyIRdng6I8d2pLx~wgrR0NfJeRPg76Hx5y4GatpNy4R1p5VDwb8752DTto3lFcpvlZ2j5QfeydWypfQf~--3zh5BzTOOplVhgojSrPPCSRC5VJbgVmu61EgJfnA4DQUOvfHCCkDZew5GzgOW~dQPGooMn57vOb-bYZmyjhXX-iGioXZsIjQl2JyNTAO3A__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 198820
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0027.jpg",
+      "label": "scab",
+      "row_idx": 27,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/27/image/image.jpg?Expires=1798636947&Signature=ruFbzfC2fhmEeVqBTe9Ne6ftJFyWjef6KPfLw7cdy-QXDVsBOuIYUIfM83Ztx6FvCdSk2WAMObcnDL47SZHTi5GxSDluJTpLe5Gx0keCGQXIMu-6dzlm-acTJXhsixJb848bSEsWSu7XN3WZbxkQte2L9qUGT8Tk1a-BPVQO6-DSpM6iacv8Yen5k1OZZlJaSE83Po7P2rVrf0S1pMQzbgXh1Ax98TtmZH3fJcWHk7iszSVYjgXIzgR-eqXULmrYgjadxvaK2njSs489HeegVZqMCEdNbzZiHLMx~PnpB~sN7peJrIDc~ufP~Y4RjS9Pl-4aH5lrbwCE71C9o~2eqA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 313582
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0000.jpg",
+      "label": "scab",
+      "row_idx": 0,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/0/image/image.jpg?Expires=1798636947&Signature=OuITul3jMN1feGQvCZy2yfJyHxCKXEd0oL0WmXBbK-MV-Q6obkwUm8qWcTtHLy1C9gskXiwHYaIOPEP0k4PngUWLN5jLWDZs9h~g6vxDZ42TzpmZCIGFHkYHgL7sJfKFMF7SVe2gW20nsuL3VjnvA8WqKjPRGx0~~OoLNoLChdCrvVchUcmIP~7RImm1wr2YS4-LVtbFDzFyqIhd8mCkvIbFSQRPtKDGj6XRiiVDmQpekLV-TIH7PAxZE~JXj10SnGMxfRLkpki4hVQKZVF~CoHH9r2wThfRsZUNwcRhUjebjNaBb269tPedmgy7fs9oakcUUnP6wUWw4QanpRfnow__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 174602
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0078.jpg",
+      "label": "scab",
+      "row_idx": 78,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/78/image/image.jpg?Expires=1798636948&Signature=Q0sN2gs65RPQVJQGOAo3SUV4pCALHs5wb24zooX8FPjr1IZQNOAcPt-WccPGpA7iA1Y9EGF1SlpAnVKYvDSqST1K2nVIV~o45ApEi0qvIKmv7PGM4VBmUNWR3ZsD4zTc3ThI9QKo0zgMGcMh5LDQkGBKecS6aN~ab8cBYWxprwD~68HuvoivaLfD0PpJSvgHmP-i4EUa9HFml-hQO-1lBklb6sqcbe32qXMrOT3K-q3rU0pnFr9KjxYLE7Bhpri7EACAXSQlfNAlFoHdYQS8bSPLKWsHypnQuqpnMm96NnNAi~1zW7P6TnuD84nfclFtwQYH1E3hxsQ-aP~MEe2DSg__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 174719
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0030.jpg",
+      "label": "scab",
+      "row_idx": 30,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/30/image/image.jpg?Expires=1798636947&Signature=dHJP~zfGPcWuf1X02A7oStnFGn-OERWibR4hmhSNuG2UW8cl42NB-cFngRwVA-6tcMz2blOwkwAeb-PKgz4fSbo5wubSSYsNZ20u7ZngOtPSWJTjN1QC2czJ~silUvfplZmdENbGbCrq8CWZghTvBL2x9m60AS4oUDtbQuZBc2HeEl9lTrSTkrC92L5-VJsTjHxl1lWcH6XFwx2bZ0nPrm8PSUh7bO2dTAOAnqQ6xET78dkNFVmLBQyr4N4~b4fPSXUkWgu-3lqQD4DJ5vY-EKkoBOWCr~kDpOyuY2s3uEXr7zaF9v~mu0tX0UUaXi2TbdpAX6Ct5R5RpPr6faLWyA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 111027
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0061.jpg",
+      "label": "scab",
+      "row_idx": 61,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/61/image/image.jpg?Expires=1798636948&Signature=Noxyt~118ltXPsfRXg0Vu1dn6ookDjRg~VVSOTl4TfKu1TtxQj~CO7QxVd9I-kd0T4Z-7VuFMm82JUDMN-vn0ZuFxxVyNkPhCSDI~sPW~y2QUspsSjqOiNdrOGZ97~mLRxgtRpgM25LEANiPy4e8APw5AyjqLEaIwQnaves9wQwrWw9JYNV4p-mZq4ZAB1g6DBiZQp~pksIk-tBIvcGcVY2k53O5UT3U-DJ3hNyCd5eMPFZjTl35nJwutL5sZmv72dvpU8EMP9161vIVcNL2XB9XVCcfH1fVFzk71cbhh618JjuxfMtYGrXYuQjw1eVrMRSCyT5CUU1rUb6o-SlrIA__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 167642
+    },
+    {
+      "file": "evaluation/plant_pathology_2020_sample/scab/0008.jpg",
+      "label": "scab",
+      "row_idx": 8,
+      "source": "https://datasets-server.huggingface.co/cached-assets/InriaXagriscienceFM/apple_plant_pathology_2020_fgvc7_classification/--/7635bc2638ff7b7ab056c8111744810f7d38f6d0/--/default/train/8/image/image.jpg?Expires=1798636947&Signature=Fr16LvEJV43KiPXJOWGqLnOuRqRht~nThMgyAZfxaPFnFaSBagVkrXe5w1TFJYSYyuDTEZMLXO5rYnxThlMu8oa1N2Ope77KfJ5KA1GJaFUoKn1Sv~DV8PqgXz3~B8BnTHmlJkjifLYwQH3HHkoAaJ9U1cdwAH93rcK2VjkH2BtDN2fL0aIVI7ZeVXinkz4agHYat5rRfIqBposyii-QZqrBM49sThewb7~9HYlTnc7TnOI4efpOlQ~Cy~rkOxsuwgcF5FW9AAxgUzWd3z3i-LT~Sjrqwx3wtqC2X6-cb2iXZkAlpkcKL3nANTbIl6VYSb8B3Se~NpWiGHilacp4xQ__&Key-Pair-Id=K3C0L9WB6U5DUC",
+      "bytes": 291834
+    }
+  ]
+}
