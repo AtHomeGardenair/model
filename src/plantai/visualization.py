@@ -1,35 +1,35 @@
 import matplotlib.pyplot as plt
 
 
-def statistics(model, history):
-    """
-    Prints model statistics and compares validation vs training accuracy and loss
-    """
-    # Print a summary of the inputs/outputs at each layer
-    model.summary()
-
-    # Visualize accuracy and loss
+def plot_training_metrics(history):
+    """Save accuracy and loss plots side by side."""
+    # Read the metrics recorded for each epoch during training.
     acc = history.history["accuracy"]
     val_acc = history.history["val_accuracy"]
     loss = history.history["loss"]
     val_loss = history.history["val_loss"]
-    graph_range = range(len(acc))
-    print(acc)
+    graph_range = range(1, len(acc) + 1)
 
-    # Compare training accuracy with validation accuracy to see how well the model genralizes
-    plt.figure(figsize=(8, 8))
-    plt.subplot(1, 2, 1)
-    plt.plot(graph_range, acc, label="Training Accuracy")
-    plt.plot(graph_range, val_acc, label="Validation Accuracy")
-    plt.legend(loc="lower right")
-    plt.title("Training and Validation Accuracy")
-    plt.savefig("training/visualization/accuracy.png")
+    # Create one figure with two side-by-side plotting areas.
+    fig, (ax_acc, ax_loss) = plt.subplots(1, 2, figsize=(12, 5))
 
-    # Same with loss
-    plt.figure(figsize=(8, 8))
-    plt.subplot(1, 2, 1)
-    plt.plot(graph_range, loss, label="Training Loss")
-    plt.plot(graph_range, val_loss, label="Validation Loss")
-    plt.legend(loc="upper right")
-    plt.title("Training and Validation Loss")
-    plt.savefig("training/visualization/loss.png")
+    # Compare training and validation accuracy on the left.
+    ax_acc.plot(graph_range, acc, label="Training")
+    ax_acc.plot(graph_range, val_acc, label="Validation")
+    ax_acc.set_title("Training and Validation Accuracy")
+    ax_acc.set_xlabel("Epoch")
+    ax_acc.set_ylabel("Accuracy")
+    ax_acc.legend(loc="lower right")
+
+    # Compare training and validation loss on the right.
+    ax_loss.plot(graph_range, loss, label="Training")
+    ax_loss.plot(graph_range, val_loss, label="Validation")
+    ax_loss.set_title("Training and Validation Loss")
+    ax_loss.set_xlabel("Epoch")
+    ax_loss.set_ylabel("Loss")
+    ax_loss.legend(loc="upper right")
+
+    # Adjust spacing, save both plots together, and release the figure.
+    fig.tight_layout()
+    fig.savefig("training/visualization/training_metrics.png")
+    plt.close(fig)
