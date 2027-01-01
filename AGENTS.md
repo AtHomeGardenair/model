@@ -97,6 +97,18 @@ implemented features of this model repository.
   Train on image-level symptom annotations and distinguish unknown labels from
   confirmed absence. Mask unknown labels in the loss and metrics. PlantVillage
   disease classes do not directly provide these symptom annotations.
+- Disease-labelled datasets are easier to obtain and remain useful for the
+  current classifier baseline and optional condition prediction experiments.
+  A validated condition head may provide supporting evidence to the care
+  engine. Treat its output as a prediction with uncertainty, never as proof
+  of a cause or an instruction to treat. Keep its outputs distinct from
+  symptom observations.
+- Use disease labels to select diverse images for symptom annotation where
+  helpful. Do not infer symptom presence or absence from a disease label
+  alone. Start with a smaller, representative image-level annotated subset
+  and expand it as resources allow. Keep unknown symptoms masked during
+  training and evaluation. Evaluate symptom and condition predictions
+  separately on held-out data, including real garden photos where available.
 - The deterministic care engine will use these observations to assess possible
   diagnoses and treatments with additional context. It should request more
   evidence when symptoms have multiple plausible causes.
@@ -219,6 +231,8 @@ uv run python recognition.py /path/to/image.jpg
   are user work; preserve them unless explicitly asked to replace them.
 
 ## Licensing and data provenance
+
+- All datasets are stored under `src/plantai/data/` and are ignored by Git.
 
 - Track dataset sources, licenses, label schemas, distribution, known biases,
   and permitted use. Public availability does not establish redistribution

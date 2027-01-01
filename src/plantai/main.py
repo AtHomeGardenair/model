@@ -5,15 +5,15 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import tensorflow as tf
-import tensorflow_datasets as tfds
 import keras
+import data
 
-CLASS_NAMES_PATH = "training/model/class_names.json"
+CLASS_NAMES_PATH = data.CLASS_NAMES_PATH
 
 # load 32 180x180 images simultaneously during training
-batch_size: int = 32
-img_height: int = 180
-img_width: int = 180
+batch_size: int = data.batch_size
+img_height: int = data.img_height
+img_width: int = data.img_width
 
 parser = argparse.ArgumentParser(description="Sets retraining")
 parser.add_argument(
@@ -28,76 +28,6 @@ parser.add_argument(
 )
 
 args = parser.parse_args()
-
-# Tensorflow's builtin algorithm to optimize the memory allocation
-AUTOTUNE = tf.data.AUTOTUNE
-
-
-# Convert all images to 180x180
-def preprocess(image, label):
-    return tf.image.resize(image, (img_height, img_width)), label
-
-
-def load_tfds(name, splits):
-    datasets, info = tfds.load(
-        name,
-        data_dir="data/tfds",
-        split=splits,
-        # Turn dictionaries with metadata into flat tuples, easier to map
-        as_supervised=True,
-        # Inclode metadata (such as number of classes that we use later)
-        with_info=True,
-        # Randomize the shards (groups of files) so the AI doesn't overfit for a single pattern
-        shuffle_files=True,
-    )
-    return datasets, info
-
-
-def load_local(directory: str):
-    class_folders = sorted(  # Sort all folder names in the path recursively
-        folder.name
-        for folder in Path(directory).iterdir()
-        if folder.is_dir()
-        and folder.name
-        != "Background_without_leaves"  # Exclude the folder called "Background_without_leaves"
-    )
-    # Read images from the class folders directly inside directory
-    # Keep height and width separate so rectangular inputs work too
-    options = dict(
-        directory=directory,
-        class_names=class_folders,  # Use the folder names defined above, excluding bg w/o leaves
-        validation_split=0.2,
-        seed=123,
-        image_size=(img_height, img_width),
-        batch_size=None,
-        shuffle=True,
-    )
-    train = keras.utils.image_dataset_from_directory(
-        subset="training",
-        **options,
-    )
-    val = keras.utils.image_dataset_from_directory(
-        subset="validation",
-        **options,
-    )
-
-    class_names: list[str] = train.class_names
-    return train, val, class_names
-
-
-def load_data():
-    # Run from src/plantai so this path points to the extracted class folders
-    # Loading locally avoids the download request that Mendeley rejected
-    directory = "data/tfds/plant_village_local"
-    train, val, class_names = load_local(directory)
-
-    train = train.shuffle(2000, seed=123).batch(batch_size).prefetch(AUTOTUNE)
-    val = val.batch(batch_size).prefetch(AUTOTUNE)
-
-    val_ds_by_name = {"plant_village": val}
-    # Return the batched training dataset so model.fit() can use it
-    return train, val_ds_by_name, len(class_names), class_names
-
 
 def create_model(num_classes):
     # Add a MobileNetV2 layer (called a "pretrained backbone") so I don't have to teach the model basic stuff like shapes
@@ -313,14 +243,11 @@ def test_image(class_names, image_path):
 def main():
     if args.retrain:
         epochs = 25
-        train_ds, val_ds_by_name, num_classes, class_names = load_data()
-
-        # Store class_names in a seperate file so they can be reused, and be present without retraining
-        with open(CLASS_NAMES_PATH, "w") as f:
-            json.dump(class_names, f)
+        train_ds, val_ds_by_name, num_classes, class_names = data.load_data()
         model, history = train_model(num_classes, train_ds, val_ds_by_name, epochs)
         statistics(model, history, epochs)
         compressed_model_save(model)
+        data.save_classes(class_names)
     else:
         if args.image_path is None:
             parser.error("an image file path is required for inference")

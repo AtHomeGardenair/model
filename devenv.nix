@@ -5,9 +5,6 @@
   inputs,
   ...
 }: {
-  # https://devenv.sh/basics/
-  env.GREET = "devenv";
-
   # https://devenv.sh/packages/
 
   languages.python = {
@@ -19,6 +16,7 @@
       sync.enable = true;
     };
   };
+  dotenv.enable = true;
 
   scripts.hello.exec = ''
     echo hello from $GREET
