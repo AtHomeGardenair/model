@@ -29,6 +29,7 @@ parser.add_argument(
 
 args = parser.parse_args()
 
+
 def create_model(num_classes):
     # Add a MobileNetV2 layer (called a "pretrained backbone") so I don't have to teach the model basic stuff like shapes
     backbone = keras.applications.MobileNetV2(

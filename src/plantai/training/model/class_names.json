@@ -1,16 +1,1 @@
-[
-  "blight",
-  "feeding",
-  "healthy",
-  "malformation",
-  "mold",
-  "mosaic",
-  "powdery_mildew",
-  "rot",
-  "rust",
-  "scab",
-  "scorch",
-  "spot",
-  "yellowing"
-]
-
+["blight", "feeding", "healthy", "malformation", "mold", "mosaic", "powdery_mildew", "rot", "rust", "scab", "scorch", "spot", "yellowing"]
